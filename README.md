@@ -41,7 +41,7 @@ shows it laid out.
   text as XGM's attached files with a caption on the same line,
   `[файл: <name>.jpg] - caption`. XGM doesn't show pictures from GitHub: they're uploaded with
   the article, so **a picture's name is never changed**. `cover.jpg` (3:2)
-  is the cover.
+  is the cover, `cover-square.jpg` Hive's, in English.
 - **For [Hive](https://www.hiveworkshop.com/help/bb-codes/)** (BBCode) the
   English text is converted: `./hive.py warraft.en.txt2 > warraft.hive.txt`. There the
   pictures are links to this repository's `images/`, so they must be pushed
