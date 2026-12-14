@@ -43,9 +43,11 @@ shows it laid out.
   the article, so **a picture's name is never changed**. `cover.jpg` (3:2)
   is the cover.
 - **For [Hive](https://www.hiveworkshop.com/help/bb-codes/)** (BBCode) the
-  English text is converted: `./hive.py warraft.en.txt2 | pbcopy`. There the
+  English text is converted: `./hive.py warraft.en.txt2 > warraft.hive.txt`. There the
   pictures are links to this repository's `images/`, so they must be pushed
-  before the post. A change in one language goes into the other too.
+  before the post. A change in one language goes into the other too;
+  chapter 18 (AI) is in the Russian one only. `warraft.hive-short.txt`: cut
+  by hand, should Hive refuse the whole text's length.
 - **XGM's tags are written in Russian** (`((кат`, `((плитка`, `((макет`,
   `((опрос`): its site doesn't read `((cut`.
 - **Check:** the `wc3` MCP server's `txt2_check`.

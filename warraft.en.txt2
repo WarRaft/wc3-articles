@@ -39,7 +39,6 @@ Everything is free and open source: [github.com/WarRaft](https://github.com/WarR
 15. The website
 16. MCP: mapping through an assistant
 17. Where to start
-18. A childhood dream and AI
 
 # 1. A map as a project
 
@@ -682,25 +681,6 @@ Reading each format is a separate Rust library: MPQ, CASC, BLP, MDX, objects, te
 
 **How can I help?** Write descriptions of natives, translate articles, send edits. You can also [support the project with money](https://send.monobank.ua/jar/7uKvD6jK8T).
 ))
-
-# 18. A childhood dream and AI
-
-I have wanted to make all this since childhood: my own editor that opens a map whole, and my own game that can be taken apart and understood.
-
-At first I lacked the skills. Writing your own World Editor, working out two dozen binary formats and running someone else's {{Game.dll}} without Windows is beyond a person who is still learning on triggers. Then the skills came, but the time ran out. A project like this takes a team years, and one person has evenings.
-
-**The dream came true only thanks to the competent use of AI.** Almost all the code here was written together with the assistant Claude, and there is no reason to hide it.
-
-"Competent" is the key word. You can't ask "make me a map editor" and get a map editor. It works like this:
-
-- **A human decides.** What to make, how it should look and what not to do at all is up to me. The assistant suggests, argues and writes.
-- **The game is the judge, not a confident tone.** How a file is read or damage is counted is checked in {{Game.dll}} itself. A replay has to match to the last turn, and a file read and written back has to equal the original.
-- **Decisions are written down.** Every project has a description with its rules and reasons, so work continues from where it stopped instead of starting over.
-- **Mistakes stay mistakes.** If something isn't verified, it says so. A bug that was found gets a test so that it doesn't come back.
-
-AI replaced neither the knowledge of the game nor the community's twenty years of experience that all this stands on. It removed what always stood between an idea and its result: the shortage of hands and hours.
-
-If you too have an idea you never got round to, perhaps its time has come. You can start with the MCP from chapter sixteen.
 
 # Thanks
 
