@@ -10,7 +10,7 @@ models and documentation.
 | Article | Language | File |
 |---|---|---|
 | WarRaft: Warcraft III from the editor to the lobby | Russian | [warraft.ru.txt2](warraft.ru.txt2), [on XGM](https://xgm.guru/p/wc3/warraft) |
-| The same, for Hive | English | [warraft.en.txt2](warraft.en.txt2) |
+| The same, for Hive | English | [warraft.en.txt2](warraft.en.txt2), [on Hive](https://www.hiveworkshop.com/threads/warraft.376614/) |
 
 The articles are written in `.txt2`, the markup of
 [XGM](https://xgm.guru). GitHub shows it as plain text; the
