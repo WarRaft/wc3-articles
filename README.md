@@ -10,6 +10,7 @@ models and documentation.
 | Article | Language | File |
 |---|---|---|
 | WarRaft: Warcraft III from the editor to the lobby | Russian | [warraft.ru.txt2](warraft.ru.txt2) |
+| The same, for Hive | English | [warraft.en.txt2](warraft.en.txt2) |
 
 The articles are written in `.txt2`, the markup of
 [XGM](https://xgm.guru). GitHub shows it as plain text; the
@@ -41,6 +42,10 @@ shows it laid out.
   `[файл: <name>.jpg] - caption`. XGM doesn't show pictures from GitHub: they're uploaded with
   the article, so **a picture's name is never changed**. `cover.jpg` (3:2)
   is the cover.
+- **For [Hive](https://www.hiveworkshop.com/help/bb-codes/)** (BBCode) the
+  English text is converted: `./hive.py warraft.en.txt2 | pbcopy`. There the
+  pictures are links to this repository's `images/`, so they must be pushed
+  before the post. A change in one language goes into the other too.
 - **XGM's tags are written in Russian** (`((кат`, `((плитка`, `((макет`,
   `((опрос`): its site doesn't read `((cut`.
 - **Check:** the `wc3` MCP server's `txt2_check`.

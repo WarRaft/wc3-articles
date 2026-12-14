@@ -1,0 +1,709 @@
+# WarRaft: Warcraft III from the editor to the lobby
+
+A Warcraft III map usually takes a dozen programs. World Editor for the terrain, JNGP for vJASS, an MPQ editor, a model viewer, a BLP converter, Notepad++ for the code. Then a host bot to play it, and a forum to publish it.
+
+**WarRaft** replaces all of that with one set of tools that know about each other:
+
+- **VS Code extension**: its own World Editor, object editor, triggers, code, models, textures, map building. You can play right from it.
+- **wc3-run**: the original 1.26a game on macOS, Windows and Linux, without Wine, with a modern renderer and its own virtual machine for scripts.
+- **Launcher**: the map list, the lobby, the chat and the game's start in one window.
+- **Website** [warraft.org](https://warraft.org): maps, models, textures, articles and a description of every native.
+- **MCP server**: all of the above, available to an assistant such as Claude or Cursor.
+
+Everything is free and open source: [github.com/WarRaft](https://github.com/WarRaft).
+
+[файл: we-overview.jpg] - A map in the World Editor inside VS Code
+
+**Links**
+
+- [VS Code extension](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3): the map editor. Windows, macOS, Linux
+- [Launcher](https://github.com/WarRaft/wc3-launcher/releases/latest): the game and the lobby. Windows, macOS, Linux
+- [Website](https://warraft.org): maps, models, documentation
+
+## In this article
+
+1. A map as a project
+2. World Editor
+3. Object editor
+4. Triggers
+5. Code: JASS, vJASS, Zinc, cJass, Lua, AngelScript
+6. Building and running
+7. Map files as text
+8. Models
+9. Textures and icons
+10. The game's interface: FDF and frames
+11. The other editors: AI, SLK, archives, hex
+12. wc3-run: the game without Windows
+13. Our own virtual machine for JASS
+14. The launcher and online play
+15. The website
+16. MCP: mapping through an assistant
+17. Where to start
+18. A childhood dream and AI
+
+# 1. A map as a project
+
+An ordinary map is one binary file. You can't keep it in git properly, you can't see what changed since yesterday, and two people can't edit it together. Here a map becomes **a folder with a file** {{wc3.bni}}:
+
+```
+[project]
+game="C:/Games/Warcraft III"
+
+[map]
+root=base.w3x
+root=root
+
+[code]
+sources=src
+
+[build]
+out=build/map.w3x
+```
+
+[файл: project-bni.jpg] - A project in the explorer: the map opened as a folder, code and triggers beside it
+
+### Layers
+
+The game, the map and your folders are stacked as layers. When several layers have the same file, the last one wins. So:
+
+- an old map can stay an archive, with a {{root}} folder beside it holding only what you change;
+- resources shared by several maps live in one folder that every project includes;
+- there can be several game folders too: a mod or UjAPI goes on top of a clean 1.26a.
+
+The editor takes names, icons, models, tooltips and the list of trigger functions from **your** game. Both the classic MPQ archives and Reforged's CASC storage are supported, HD graphics included.
+
+### A map without an archive
+
+{{Convert Map to Folder}} lays a map out as files. From then on the archive exists only as a build's result, and you work with ordinary files under version control. Before a map is changed, a copy of it always goes to {{.backup}} with the date and time.
+
+If a map is protected and its file list was removed, {{Restore (listfile)}} helps: names are recovered from the script, the objects and the models. Files whose names weren't found are carried into the build as they are, and the map keeps working.
+
+[файл: map-page.jpg] - A map's page: open it in the World Editor, recover names, turn it into a folder
+
+### Settings
+
+A project's settings can be edited as text or on a page that explains each of them. It is one document: change the page and the text changes, and the other way round. A separate command shows {{wc3.bni}} beside all of its default values.
+
+[файл: project-settings.jpg] - Project settings
+
+[файл: project-all.jpg] - On the left what you wrote, on the right everything else with its defaults
+
+**The main principle:** text always comes first. Every visual editor edits an ordinary text document, so undo, search, version diffs and plain saving work everywhere. Previews follow the unsaved text too: you type, the picture changes.
+
+# 2. World Editor
+
+This is not an add-on to the old editor but a new one, written from scratch. It opens as a VS Code tab on any system and draws the map as the game does: terrain with tile variations, cliffs, water, shadows, fog, animated units, particles and ribbons.
+
+[файл: we-close.jpg] - Animations, particles, light and shadows as in the game
+
+### Time of day and light
+
+The sun and the moon come from the game's own light models. A slider in the panel changes the time, and the button next to it runs a full day cycle.
+
+[файл: we-night.jpg] - The same place at night
+
+### Two cameras
+
+- **The developer's camera** glides over the terrain and doesn't jump at cliffs.
+- **The game's camera** (the {{V}} key) shows the map exactly as a player will see it.
+
+Move with the mouse, {{WASD}} or the arrows; {{Page Up}} and {{Page Down}} change the height, {{Home}} resets the view. The minimap in the corner can be dragged around and takes the camera where you click.
+
+### Terrain
+
+Everything you're used to is there: raise, lower, plateau, smooth, noise, cliffs a level up or down, ramps, shallow and deep water, blight, map boundary. There are extras as well, such as {{Ripple}}, a brush that spreads waves from its centre. A brush can be a circle, a square or a diamond, and {{-}} and {{=}} change its size. One {{Ctrl+Z}} undoes a whole stroke.
+
+[файл: we-tool-raise.jpg] - Terrain brushes
+
+[файл: we-tool-texture.jpg] - The tileset's textures and their variations
+
+### Pathing
+
+Pathing is painted right on the map, cell by cell: one terrain tile has sixteen of them. The three restrictions (walk, fly, build) are switched separately, and there are three operations: replace, add, remove. Before you click, the editor highlights the cells the brush will paint.
+
+[файл: pathing-shapes.jpg] - Circle, square and diamond. Red: no walking, green: no flying, blue: no building
+
+[файл: pathing-operations.jpg] - One brush over three identical squares: replace, add, remove
+
+The whole pathing map can be exported to PNG, finished in an image editor and loaded back.
+
+[файл: we-pathing.jpg] - The pathing layer over the map
+
+### Units, doodads, items
+
+The palette has every type of the game and the map, with icons, search and World Editor's groups. You can place, drag, rotate, box-select, copy and paste many objects at once. Random rotation and random scale respect the limits set by the doodad itself.
+
+[файл: we-tool-place.jpg] - The object palette
+
+For a selected object you can change everything the map stores: coordinates, rotation, scale per axis, owner, health and mana in percent, a hero's level and attributes, inventory, abilities, item drop tables, gold in a mine.
+
+[файл: we-thing.jpg] - A selected object's properties
+
+It also shows **which triggers use this object**. Click a line to open the trigger.
+
+### Regions, cameras, sounds
+
+Regions are drawn on the grid with the mouse and renamed in place; weather and sound can be attached to them. A camera can be created from the current view, looked through, and edited field by field. A sound is picked from the game's and the map's files and can be played right in the editor.
+
+[файл: we-tool-regions.jpg] - Regions
+
+[файл: we-tool-cameras.jpg] - Cameras
+
+[файл: we-tool-sounds.jpg] - Sounds
+
+### Map size and tiles
+
+A map can be made bigger or smaller on any side, and everything placed on it stays where it was. The tileset is changed with replacement: a removed tile becomes the one you choose. Any tile can be given its pathing over the whole map at once.
+
+[файл: we-map.jpg] - Size, playable area, tiles
+
+### Map info, constants, interface
+
+Description, loading screen, fog, weather, players, forces, random groups, item tables, tech restrictions. Gameplay constants and the game interface are edited in the same place, next to the game's value, which one button brings back.
+
+[файл: we-info.jpg] - Map info
+
+[файл: we-constants.jpg] - Gameplay constants
+
+[файл: we-interface.jpg] - Game interface: the icons are visible at once
+
+### Imports
+
+The import list shows each file's path in the map, the missing files and a preview: pictures are shown, sounds are played.
+
+[файл: we-imports.jpg] - Import manager
+
+### Derived files
+
+The pathing map, the minimap, its icons and the shadows are made anew on every save. What you painted with a brush stays.
+
+### Reforged
+
+Reforged maps open in the same editor, including HD models with normal maps, reflections and glow.
+
+[файл: we-hd.jpg] - A Reforged map with HD graphics
+
+((кат All the keys
+[файл: we-help.jpg] - Controls help, F1
+))
+
+# 3. Object editor
+
+Units, items, abilities, buffs, doodads, destructables and upgrades. The game's values and the map's changes are shown together but stored apart: one button returns any field to its original.
+
+[файл: obj-unit.jpg] - The Paladin: icons, model, lists by name
+
+- **Filters**: melee, campaign, heroes, buildings, a button for each race.
+- **Icon view**: finding an ability by its picture is faster than by its name.
+- **The eye button** at a model field opens the model in the viewer.
+- **Lists by name**: requirements, abilities and inventory are picked by search, not typed as codes.
+- **Raw data** with {{Ctrl+D}}: field codes instead of names.
+- **Export and import** of each kind separately.
+- An edit shows on the map at once: change a model's scale, and the units placed on the map change.
+
+[файл: obj-ability.jpg] - An ability: each level on its own line
+
+[файл: obj-icons.jpg] - Objects as icons
+
+[файл: obj-raw.jpg] - Raw data
+
+# 4. Triggers
+
+GUI triggers are just as you know them: the same phrases, the same icons, the same parameters. What changed is everything around them.
+
+[файл: trg-tree.jpg] - A map's trigger tree
+
+Triggers live either inside the map or in separate {{.trg}} files, one per trigger. Separate files can be kept in git, compared and moved between maps. One command, {{Extract Triggers…}}, lays a map's triggers out as files.
+
+```
+[trigger]
+name="Hero Level"
+description="A hero of level 5 opens the gate"
+event=TriggerRegisterAnyUnitEventBJ("EVENT_PLAYER_HERO_LEVEL")
+condition=OperatorCompareBoolean(IsUnitAliveBJ(GetTriggerUnit()), OperatorEqualENE, "true")
+action=IfThenElseMultiple()
+>condition:0=OperatorCompareInteger(GetHeroLevel(GetTriggerUnit()), OperatorGreaterEq, "5")
+>action:1=DisplayTextToForce(GetPlayersAll(), "The gate is open")
+>action:1=TriggerSleepAction("2.00")
+>action:2=DoNothing()
+action=CustomScriptCode("call BJDebugMsg(\"level up\")")
+```
+
+[файл: trg-one.jpg] - The same trigger in the visual editor
+
+What's new:
+
+- **Local variables**, and variables visible in one trigger only.
+- **Multi-line custom script** with highlighting and checks. An unclosed {{if}} inside it is shown at once, not when the map is saved.
+- **Selecting several lines** and copying them through the clipboard: a trigger's lines can be pasted into a text editor and back.
+- **Picking on the map**: a unit or region parameter is chosen by clicking the map.
+- **Renaming everywhere**: rename a trigger or a variable, and every use in the code follows.
+
+### What a trigger turns into
+
+You can open the code the build will produce beside the trigger, in any of three languages. It updates while you edit.
+
+[файл: trg-jass.jpg] - JASS
+
+[файл: trg-lua.jpg] - Lua
+
+[файл: trg-as.jpg] - AngelScript
+
+Any trigger can be turned into code with {{Convert to Custom Text}}. GUI extensions in the spirit of YDWE are supported: a {{TriggerData.patch.txt}} file in the project adds your own functions, and the game's standard files stay untouched.
+
+# 5. Code
+
+Every language maps are written in is supported: **JASS**, **vJASS**, **Zinc**, **cJass**, **Lua** and **AngelScript**. They can be mixed in one project: a function declared in Zinc is visible from JASS, and go to definition knows it.
+
+### Errors at once
+
+It's not only the syntax that is checked. The editor knows the types, your game version's natives and all of the project's code, so a wrong argument is underlined as you type.
+
+[файл: code-vjass.jpg] - An unused variable, a missing argument and a string instead of a number
+
+[файл: code-error.jpg] - The error message in place
+
+Besides errors, there are dozens of checks for code that works, but works badly:
+
+((кат Some of the checks
+- a leak: a local variable still holds an object when the function ends;
+- comparing health with {{0.405}} to find out whether a unit is alive;
+- a condition that is always true, such as {{x != 1 or x != 2}};
+- {{ExecuteFunc}} with a name that doesn't exist;
+- a function or variable nobody uses;
+- a variable read before it is set: in the game the thread silently dies there;
+- a string that will stop a saved game from loading;
+- a function that repeats another function of the project;
+- calls in {{globals}} that crash the game.
+))
+
+Each check can be turned off, or made a warning or an error: for the project, a file or a single line. Whatever has one correct fix is fixed by the {{Fix}} button: it simplifies conditions that came from GUI, removes {{BJ}} wrappers, repetitions and dead code.
+
+### Hints
+
+Hovering shows a function's declaration and description, and for a rawcode such as {{'hfoo'}} the object's name from the game. The natives' descriptions come from [warraft.org](https://warraft.org/declarations), where the community adds to them. A hint also links to the native's discussion.
+
+[файл: code-hover.jpg] - A native's description on hover
+
+Everything else you expect from a proper IDE is there as well: go to definition, find references, semantic rename, file outline, formatting, folding, occurrence highlighting.
+
+### JASS without the extra words
+
+In a project's code you can leave out {{call}}, {{set}}, {{local}} and {{takes nothing returns nothing}}. Locals can be declared anywhere, functions go in any order, and overloads are allowed. The build adds whatever the game needs and nulls local handles:
+
+```jass
+function Reward takes unit hero, integer gold
+    player p = GetOwningPlayer(hero)
+    integer now = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, now + gold)
+endfunction
+```
+
+Need a strict check by the game's own rules? There is a {{strict}} mode: it catches everything the game won't accept, even what pjass says nothing about.
+
+### vJASS, Zinc and cJass
+
+The behaviour was checked against the sources of JassHelper and AdicHelper. Libraries, structs, interfaces, modules, textmacros, {{hook}}, {{//! import}}, {{//! external}} (ObjectMerger too) and the cJass library all work. A macro can be expanded to see what came out of it.
+
+[файл: code-zinc.jpg] - Zinc
+
+[файл: code-cjass.jpg] - cJass on the left, the same file with its macros expanded on the right
+
+### Lua and AngelScript
+
+[файл: code-lua.jpg] - Lua
+
+[файл: code-as.jpg] - AngelScript for UjAPI
+
+AngelScript is checked in two ways at once: by our analyser and by the language's real compiler, the same one UjAPI has inside.
+
+### Taking a map's script apart
+
+{{Split into Files…}} takes a {{war3map.j}} of thousands of lines apart by meaning: triggers, libraries, structs, globals, each thing in its own file.
+
+# 6. Building and running
+
+One button builds the map from everything in the project: objects, terrain, triggers, code in any of the languages. The output can be:
+
+Output | Where it runs
+-
+JASS | any version of the game
+Lua | Reforged
+AngelScript | UjAPI
+jvm | wc3-run, our virtual machine
+
+The same vJASS code can be built into JASS for 1.26a and into Lua for Reforged.
+
+If you want, the build inlines short functions, drops dead code, computes {{StringHash}} ahead of time and shortens names. A project can have several builds, for example one for debugging and one for release.
+
+The finished script is read again as strict JASS, and errors are shown **in your source file**, not on line ten thousand of {{war3map.j}}.
+
+### Playing right from the editor
+
+You don't have to leave the editor to play your map. The {{Test Map}} button is in the title of every file of a project and in the World Editor: the map is built, the game opens in its own window and loads it at once, past the menu and the lobby.
+
+- **It is an ordinary full game**, not a preview: you can play the map from start to finish, save, or play against the computer.
+- **The same on every system.** On Windows the game itself runs, on macOS and Linux wc3-run does.
+- **Slots, races, alliances, speed and fog** are set in the project.
+- **Edit and check side by side**: change the code or the terrain, press the button again and play the new version.
+- **Reforged** starts from the same button.
+
+### Debugger
+
+Yes, a real debugger for JASS. {{F5}}, a breakpoint in a {{.j}} or {{.zn}} file, stepping, the call stack, the variables' values. Meanwhile the game stands still and waits.
+
+# 7. Map files as text
+
+Every binary file of a map opens as text, is checked as you type and is written back to the same binary format. Grey hints on the right give the field's name, its type and the object's name.
+
+[файл: txt-units.jpg] - A map's objects as text
+
+File | What's inside
+-
+{{.w3u .w3t .w3a .w3h .w3b .w3d .w3q}} | objects
+{{war3map.w3i}} | map info
+{{war3map.w3r}}, {{.w3c}}, {{.w3s}} | regions, cameras, sounds
+{{war3map.w3e}} | the terrain's header
+{{war3map.doo}}, {{war3mapUnits.doo}} | doodads and units
+{{war3map.wtg}}, {{.wct}} | triggers and the map's code
+{{war3map.wts}} | strings
+{{war3map.imp}}, {{.mmp}} | imports and minimap icons
+{{.w3g}} | replays
+
+So a mass edit is an ordinary find and replace, and the difference between two versions of a map can be read with your own eyes.
+
+[файл: txt-info.jpg] - Map info
+
+[файл: txt-cameras.jpg] - Cameras
+
+[файл: txt-strings.jpg] - Strings: hover over a TRIGSTR in any file to see its text
+
+### Replays
+
+A replay opens as the game's log: the lobby's settings, the players, then every action with its time. After you edit names or chat, the file is saved and still plays.
+
+[файл: txt-replay.jpg] - A replay as text
+
+# 8. Models
+
+The viewer opens {{.mdx}} and {{.mdl}} from a map, a folder or straight from the game's archives. Animations, particles, ribbons, team colour, lights, cameras and event sounds all work.
+
+[файл: model.jpg] - The Paladin from the game's archive
+
+- **Materials and textures**: layers, blend modes, texture animations, which texture is used where.
+- **Model check**: errors that make a model crash or misbehave, and the excess that can be thrown away.
+- **Bones, attachment points, collision shapes** over the model.
+- **Editing**: selecting bones and geosets, moving, rotating, scaling, changing animations.
+- **MDX and MDL** convert into each other, and a model can be edited as text with highlighting.
+- **Export** to glTF and to frames: an animated WebP with a transparent background is ready for a post or an icon.
+
+[файл: model-materials.jpg] - Materials
+
+[файл: model-textures.jpg] - A model's textures
+
+[файл: model-sanity.jpg] - Model check
+
+[файл: model-bones.jpg] - Bones, attachment points, collisions
+
+[файл: model-edit.jpg] - Edit mode
+
+[файл: model-particles.jpg] - The phoenix's particle emitters
+
+[файл: model-text.jpg] - A model as text
+
+Wherever a model is named, in an object, in a trigger or on the map, it is picked in one and the same window: from the game's files, the project or warraft.org's storage.
+
+# 9. Textures and icons
+
+One viewer for BLP, DDS, TGA, PNG, JPEG, WebP, PSD and others. It shows mipmaps, channels, transparency and the compression format. Any BLP opens, whether JPEG, paletted or DXT, even if some of its mipmaps are damaged.
+
+[файл: img-blp.jpg] - A BLP straight from a map
+
+### Editing
+
+Crop, rotate, resize, fit to powers of two, undo. Save in the same format or another one. A single command converts a whole folder.
+
+[файл: img-edit.jpg] - Simple edits without an image editor
+
+### Icons from one picture
+
+Put a square picture into the project, and the editor makes the normal, disabled and passive icons with their borders. They are available in the object editor at once, and only the ones in use go into the built map. A small file describes your own set of borders.
+
+[файл: img-icons.jpg] - All the variants of an icon from one picture
+
+### Background removal
+
+A neural network cuts the character out **on your computer**; the picture isn't sent anywhere. You choose the network from a list, from small and fast to large and precise. The result can be outlined like a sticker.
+
+[файл: img-cutout.jpg] - The background removed
+
+[файл: img-sticker.jpg] - The same picture with an outline
+
+### Cutting a sheet
+
+A sheet of icons is cut along a grid. The editor guesses the cell size and the gaps itself, and you can correct them with the mouse.
+
+[файл: img-grid.jpg] - Cutting a sheet
+
+# 10. The game's interface
+
+Building your own interface in FDF used to be done blind: change a number, build the map, start the game, look, repeat. Now there are three ways to see the result.
+
+### FDF preview
+
+An {{.fdf}} file is drawn beside its text as the game will lay it out: with fonts, borders, models and inheritance from the game's files. Click a frame to select it and drag it with the mouse, and the numbers in the text change by themselves.
+
+[файл: ui-fdf.jpg] - An FDF and its preview
+
+### The map's console
+
+The console draws the game's bottom panel for your map's units: portrait, stats, ability buttons, inventory. The game isn't started for this. **Your map's code** runs inside: frames are created, timers tick, triggers fire on clicks, units take orders, spend mana, heal and fight. Time goes in steps, so an interface can be debugged calmly.
+
+[файл: ui-console.jpg] - The Paladin's panel in the editor, without the game
+
+### Edit UI
+
+The third way edits the interface of a running game. A tree of all the frames opens beside it: change a position, a text or a texture and see the result at once. The editor then gives you the finished code in JASS or FDF. And the layers window spreads the interface out in space, as browsers used to do with web pages:
+
+[файл: game-layers.jpg] - The game's interface taken apart into layers
+
+# 11. The other editors
+
+**AI editor.** {{.wai}} files open with all their tabs: heroes, building order, attack waves, conditions. The output is an {{.ai}} script.
+
+[файл: ai-building.jpg] - Building order
+
+[файл: ai-conditions.jpg] - Conditions in the same phrases as in triggers
+
+**SLK tables** with a fixed header, row filters and search. The table and the text under it are one document.
+
+[файл: slk.jpg] - UnitBalance.slk
+
+**The game's files.** MPQ and CASC archives open in an explorer with pictures of the models and textures. A file can be viewed in place or taken into the project.
+
+[файл: storage-paladin.jpg] - The Paladin's folder: texture, model and voice
+
+[файл: storage-icons.jpg] - Command icons
+
+**Hex editor** for any file. If the editor couldn't read a file, it opens it here and marks the byte where it stopped.
+
+[файл: hex.jpg] - Any file byte by byte
+
+# 12. wc3-run: the game without Windows
+
+**wc3-run** runs the original Warcraft III 1.26a on macOS, Windows and Linux. Wine isn't needed: it has its own x86 emulator, its own loader for {{Game.dll}} and its own implementations of the Windows functions the game calls. The game's files are taken from your folder; the program itself doesn't include them.
+
+[файл: game-shadows.jpg] - An ordinary map shipped with the game, in wc3-run
+
+### The same game
+
+The game's functions are replaced with ours one by one, and the game itself checks each replacement. The engine is deterministic: a recorded replay has to pass with the same checksums on every turn. If even one turn differs, the replacement is no good. That's why players on wc3-run and players on an ordinary 1.26a can play together.
+
+### A different picture
+
+The game is drawn with Metal, Vulkan or Direct3D 12 at the screen's native resolution.
+
+- **Real shadows from the sun** instead of round blobs under units.
+- **Contact shadows** at feet, grass and stones.
+- **Ambient occlusion** (SSAO).
+- **Reflections on water**.
+- **Per-pixel light** from lanterns and heroes instead of patches of triangles.
+- **Anti-aliasing**, foliage included, anisotropic filtering and sharpening.
+- **No models vanishing** at the screen's edges.
+
+((макет
+((блок50
+[файл: game-before.jpg] - As the game draws it
+))
+((блок50
+[файл: game-after.jpg] - As wc3-run draws it
+))
+))
+
+Each effect can be turned off separately. The map's models and textures stay as they are, and the effects don't touch the game state.
+
+### The small things that make it comfortable
+
+- Maps, saved games and replays open directly, without the menu.
+- Text is sharp on high-density screens.
+- Cyrillic, Chinese and any other characters work in chat, names and paths.
+
+### For those staying on the original
+
+If you need {{war3.exe}} itself on Windows, there is [ujapi-cpp](https://github.com/WarRaft/ujapi-cpp): a small launcher with a library that gives an ordinary 1.26a the same renderer on Direct3D 11 or Vulkan, shadows, reflections and any characters in chat.
+
+[файл: ujapi-water.jpg] - An ordinary 1.26a on Windows: shadows and reflections on water
+
+[файл: ujapi-chat.jpg] - Any characters in 1.26a's chat
+
+# 13. Our own virtual machine
+
+In wc3-run a map's scripts are run by our machine, not the game's. For ordinary maps everything stays as it was, but:
+
+- **No local variable leaks.** {{set u = null}} at the end of a function is no longer needed.
+- **A sandbox.** Every value has its type, arrays have bounds, and the language has no memory addresses. A map can't break out onto the player's computer: the program is verified before it runs.
+- **The debugger** from chapter six works here.
+- **Faster**: register bytecode instead of a stack.
+- **Saved games** hold the script's whole state, sleeping threads included.
+
+A map can be built straight into this machine's bytecode. vJASS structs then stay real objects, without arrays and without the limit of 8190 instances, and new natives become available:
+
+- **frames as in Reforged**, with the same {{Blz…}} names: creation from FDF and TOC, events, text, models, tooltips, the cursor;
+- lights for models on frames;
+- holding the game's own frames, so that it doesn't put its position and text back;
+- running a function by a {{code}} value.
+
+[файл: game-frames.jpg] - A 1.26a map with its own panel made of frames
+
+Names and behaviour follow Reforged and UjAPI, so familiar code works without a rewrite.
+
+# 14. The launcher and online play
+
+The launcher puts everything together for a player: pick a map, enter the lobby, play. It uses each system's native interface: AppKit on macOS, Win32 on Windows, GTK on Linux, with light and dark themes.
+
+[файл: launcher-games.jpg] - The map list from the website
+
+- **Maps** come from warraft.org. Search, a filter by the number of players, hiding by tags.
+- **The lobby** lives on the website, not in the game: slots, races, colours, teams, computer players, handicap, chat.
+- **The map downloads itself** before the game.
+- **No open ports**, VPN or third-party host bots. The website's host bot runs the game, and the connection goes through the launcher.
+- **No menus**: the countdown ends, and you see the map's loading screen.
+- **Chat beside the game** in the same window. General, the map's and the game's.
+- **Graphics settings** as switches.
+- **Reports**: if the game crashes, the launcher saves a detailed report that you can drag into the developers' chat.
+- **It updates itself** and verifies the download by checksum.
+
+Packages: an {{.app}} for macOS, a Windows installer that needs no administrator rights, a {{.deb}} and an AppImage for Linux, ARM included.
+
+# 15. The website
+
+[warraft.org](https://warraft.org) is a knowledge base and a catalogue where everything is connected: a map, its models, their textures, the authors, the natives and the articles about them. The interface is in English, Russian and Chinese.
+
+### Maps
+
+A map is published from VS Code with one command, or uploaded on the website. The site reads the name, description, number of players, preview and minimap from the map itself. A new version becomes a reply to the post, and the download link always leads to the latest one. You can host the map right there.
+
+[файл: site-map.jpg] - A map's page
+
+[файл: site-games.jpg] - Maps you can play
+
+### Models and textures
+
+The game's models are already sorted by tags, and each has a live viewer in the browser: turn it, play its animations, try other textures on.
+
+[файл: site-models.jpg] - The model catalogue
+
+[файл: site-model.jpg] - A model in the browser, its animations and textures
+
+[файл: site-textures.jpg] - The texture catalogue
+
+The storage recognises files **by their content**:
+
+- the same texture saved with a different compression stays one texture;
+- every model has a list of similar ones: geometry, materials and animations are compared;
+- a reskin knows what it replaces, so a model's page shows all its variants.
+
+### Map resources without the weight
+
+A map doesn't have to carry its models inside. A file, {{assets.bni}}, says which models from the storage it needs and with which textures, and the launcher downloads them along with the map and verifies each file. One Blademaster can stand on a map in three colourings while the model is stored once. For playing without the launcher there is a compatible build that puts everything inside the map.
+
+The list of authors of every resource used is put together automatically and shown on the map's page.
+
+### Documentation that doesn't go stale
+
+Every native, function and constant has its own post: the declaration, parameters, known bugs, the version it appeared in, where it is used. Names in any post's code become links by themselves. The same descriptions are what you see in VS Code's hints.
+
+[файл: site-native.jpg] - A native's page with the results of testing it in the game
+
+[файл: site-declarations.jpg] - Searching the declarations
+
+Articles are collected into books with a table of contents. JASS documentation and the cJass manual are already there.
+
+[файл: site-book.jpg] - An article from the book on JASS
+
+### Edits and translations
+
+Authors write in their own language. Anyone can translate, and translation goes piece by piece: when a paragraph changes, only that paragraph is outdated. Anyone can suggest an edit, and the author takes what they like from it, even a single line. The history keeps every version of a post.
+
+# 16. MCP: mapping through an assistant
+
+The extension includes an MCP server, a set of tools for assistants: Claude, Cursor, Copilot and others. The assistant sees a map not as an opaque archive but as the editor sees it.
+
+Things you can ask for in plain words:
+
+> Find every ability with a cooldown over a minute and make a table.
+
+> Put a forest around the lake and check that the way to the base is still open.
+
+> The map leaks. Find the functions that don't null their local variables.
+
+> Rename {{udg_tmp1}} to something meaningful in every trigger.
+
+> Make the Paladin a talent window with frames.
+
+It can work with objects, terrain, placed units, regions, cameras, sounds, triggers, code with checks and renaming, models, textures and archives, and it can build and run the map. Its edits go through the same checks as yours and show in the editor at once.
+
+The server works without VS Code as well. The website has its own MCP: an assistant searches for maps and natives and, with your permission, writes posts. You grant the rights yourself and can revoke them at any time.
+
+# 17. Where to start
+
+### If you make maps
+
+1. Install the [extension](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3) from the VS Code Marketplace.
+2. Press {{Ctrl+Shift+P}} ({{Cmd+Shift+P}} on a Mac), run {{New Project from Map…}} and choose your map.
+3. Point it at your game folder. Names, icons and models come from there.
+4. Open {{wc3.bni}} and press {{Open World Editor}}.
+5. Press {{Test Map}} and play.
+
+You don't have to give up the old World Editor: the map stays an ordinary map, and you can switch between the two.
+
+### If you want to play with others
+
+1. Download the [launcher](https://github.com/WarRaft/wc3-launcher/releases/latest).
+2. Show it your Warcraft III 1.26a folder.
+3. Sign in with Discord and choose a map.
+
+### If you write tools
+
+Reading each format is a separate Rust library: MPQ, CASC, BLP, MDX, objects, terrain, triggers, replays, parsers for all the languages. Take any of them: [github.com/WarRaft](https://github.com/WarRaft).
+
+((кат Questions someone is sure to ask
+**Do I need Windows?** No. The editor, the game and the launcher work on all three systems.
+
+**Which version of the game do I need?** For the editor any will do, from classic to Reforged. wc3-run and online play need 1.26a.
+
+**Will my old map open?** Yes, including maps made with JNGP, cJass and YDWE. A copy is made before any change.
+
+**And a protected one?** It will open and build. The editor will try to recover the file names.
+
+**Can I share a model or texture from the game on the website?** The website shows the game's own files but doesn't give them out.
+
+**Where do I report bugs?** On [GitHub](https://github.com/WarRaft/wc3-rs/issues) or right here in the replies.
+
+**How can I help?** Write descriptions of natives, translate articles, send edits. You can also [support the project with money](https://send.monobank.ua/jar/7uKvD6jK8T).
+))
+
+# 18. A childhood dream and AI
+
+I have wanted to make all this since childhood: my own editor that opens a map whole, and my own game that can be taken apart and understood.
+
+At first I lacked the skills. Writing your own World Editor, working out two dozen binary formats and running someone else's {{Game.dll}} without Windows is beyond a person who is still learning on triggers. Then the skills came, but the time ran out. A project like this takes a team years, and one person has evenings.
+
+**The dream came true only thanks to the competent use of AI.** Almost all the code here was written together with the assistant Claude, and there is no reason to hide it.
+
+"Competent" is the key word. You can't ask "make me a map editor" and get a map editor. It works like this:
+
+- **A human decides.** What to make, how it should look and what not to do at all is up to me. The assistant suggests, argues and writes.
+- **The game is the judge, not a confident tone.** How a file is read or damage is counted is checked in {{Game.dll}} itself. A replay has to match to the last turn, and a file read and written back has to equal the original.
+- **Decisions are written down.** Every project has a description with its rules and reasons, so work continues from where it stopped instead of starting over.
+- **Mistakes stay mistakes.** If something isn't verified, it says so. A bug that was found gets a test so that it doesn't come back.
+
+AI replaced neither the knowledge of the game nor the community's twenty years of experience that all this stands on. It removed what always stood between an idea and its result: the shortage of hands and hours.
+
+If you too have an idea you never got round to, perhaps its time has come. You can start with the MCP from chapter sixteen.
+
+# Thanks
+
+This project stands on the community's work. HiveWE showed how to draw the terrain, and its pathing palette made its way to us. Ladislav Zezula's StormLib showed how MPQ is built. JassHelper, AdicHelper and pjass remain the reference for their languages, and jassdoc gave the first descriptions of natives. Retera's Model Studio and mdx-m3-viewer taught us to understand models. Unryze makes UjAPI, GlitchLxrd sends changes to the editor, and Hive and XGM have kept the knowledge of the game for over twenty years.
+
+The maps in the screenshots are Diablo III Warcraft (CloudWolf Studios), Castle Revival ARPG (Hate and Beyhut) and "The Last Guardians" (Sladkoegka).
