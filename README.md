@@ -37,8 +37,8 @@ shows it laid out.
 - **Text:** `<article>.<language>.txt2`. A translation is a file beside
   the original with the same pictures.
 - **Pictures:** `images/`, shared by all the articles and named in the
-  text as XGM's attached files, `[файл: <name>.jpg]`, the caption under it
-  in italics. XGM doesn't show pictures from GitHub: they're uploaded with
+  text as XGM's attached files with a caption on the same line,
+  `[файл: <name>.jpg] - caption`. XGM doesn't show pictures from GitHub: they're uploaded with
   the article, so **a picture's name is never changed**. `cover.jpg` (3:2)
   is the cover.
 - **XGM's tags are written in Russian** (`((кат`, `((плитка`, `((макет`,
