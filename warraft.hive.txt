@@ -21,6 +21,7 @@ Everything is free and open source: [URL='https://github.com/WarRaft']github.com
 [*][URL='https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3']VS Code extension[/URL]: the map editor. Windows, macOS, Linux
 [*][URL='https://github.com/WarRaft/wc3-launcher/releases/latest']Launcher[/URL]: the game and the lobby. Windows, macOS, Linux
 [*][URL='https://warraft.org']Website[/URL]: maps, models, documentation
+[*][URL='https://xgm.guru/p/wc3/warraft']This article in Russian[/URL], on XGM
 [/LIST]
 
 [HEADING=2]In this article[/HEADING]

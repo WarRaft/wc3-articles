@@ -9,7 +9,7 @@ models and documentation.
 
 | Article | Language | File |
 |---|---|---|
-| WarRaft: Warcraft III from the editor to the lobby | Russian | [warraft.ru.txt2](warraft.ru.txt2) |
+| WarRaft: Warcraft III from the editor to the lobby | Russian | [warraft.ru.txt2](warraft.ru.txt2), [on XGM](https://xgm.guru/p/wc3/warraft) |
 | The same, for Hive | English | [warraft.en.txt2](warraft.en.txt2) |
 
 The articles are written in `.txt2`, the markup of
@@ -46,8 +46,7 @@ shows it laid out.
   English text is converted: `./hive.py warraft.en.txt2 > warraft.hive.txt`. There the
   pictures are links to this repository's `images/`, so they must be pushed
   before the post. A change in one language goes into the other too;
-  chapter 18 (AI) is in the Russian one only. `warraft.hive-short.txt`: cut
-  by hand, should Hive refuse the whole text's length.
+  chapter 18 (AI) is in the Russian one only.
 - **XGM's tags are written in Russian** (`((кат`, `((плитка`, `((макет`,
   `((опрос`): its site doesn't read `((cut`.
 - **Check:** the `wc3` MCP server's `txt2_check`.
