@@ -459,7 +459,7 @@ shop:add("ckng", 1000)
         txt2: async () => {
             await zoom(2)
             await bar(false)
-            const f = vscode.Uri.file(path.join(work, 'xgm/article.txt2'))
+            const f = vscode.Uri.file(path.join(work, 'xgm/warraft.ru.txt2'))
             await text(f)
             await run('wc3.txt2.previewSide', f)
             await shot('txt2', 6000)

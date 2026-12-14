@@ -1,13 +1,13 @@
 #!/bin/sh
 # The article's pictures from what suite.js, site.js and the game's runs
 # left in <shots>: the window's title bar cut off, empty parts too, made
-# smaller, written to images/*.jpg. Only the pictures article.txt2 names.
+# smaller, written to images/*.jpg. Only the pictures warraft.ru.txt2 names.
 set -eu
 cd "$(dirname "$0")/.."
 S=${1:?the folder of the raw shots}
 mkdir -p images
 # put <name> <file> <crop, before the resize> [width]
-put() { magick "$2" -crop "$3" +repage -background '#181818' -flatten -resize "${4:-1920}x>" -quality 88 "images/$1.jpg"; }
+put() { magick "$2" -crop "$3" +repage -background '#181818' -flatten -resize "${4:-1920}x>" -strip -quality 88 "images/$1.jpg"; }
 for n in overview close night pathing info constants interface imports map help; do
     put "we-$n" "$S/xgm3/we-$n.png" 100%x100%+0+84
 done

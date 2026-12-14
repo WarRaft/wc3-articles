@@ -1,50 +1,85 @@
-# xgm
+# wc3-articles
 
-The article about the WarRaft toolchain for XGM, in Russian, in XGM's own
-markup (`.txt2`), with its pictures.
+Articles about [WarRaft](https://github.com/WarRaft)'s tools for
+Warcraft III: a map editor in VS Code, the original game on macOS, Windows
+and Linux without Wine, a launcher with a lobby, and a site for maps,
+models and documentation.
+
+![A map in the World Editor inside VS Code](images/we-overview.jpg)
+
+| Article | Language | File |
+|---|---|---|
+| WarRaft: Warcraft III from the editor to the lobby | Russian | [warraft.ru.txt2](warraft.ru.txt2) |
+
+The articles are written in `.txt2`, the markup of
+[XGM](https://xgm.guru). GitHub shows it as plain text; the
+[VS Code extension](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3)
+shows it laid out, with the pictures.
+
+## What it covers
+
+| | |
+|---|---|
+| ![Selected object](images/we-thing.jpg) **World Editor**: terrain, pathing, objects, regions, cameras, sounds; classic and Reforged maps | ![Trigger](images/trg-jass.jpg) **Triggers and code**: GUI triggers, JASS, vJASS, Zinc, cJass, Lua, AngelScript |
+| ![Model](images/model.jpg) **Models and textures**: viewer, editing, icons, background removal | ![The game's console](images/ui-console.jpg) **The game's interface**: FDF and frames drawn without starting the game |
+| ![wc3-run](images/game-after.jpg) **wc3-run**: the original 1.26a with shadows, reflections and its own script VM | ![Site](images/site-models.jpg) **[warraft.org](https://warraft.org)**: maps, models, textures, a page for every native |
+
+## Try the tools
+
+- [The extension for VS Code](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3)
+  ([wc3-rs](https://github.com/WarRaft/wc3-rs))
+- [The launcher](https://github.com/WarRaft/wc3-launcher/releases/latest)
+  ([wc3-launcher](https://github.com/WarRaft/wc3-launcher),
+  [wc3-run](https://github.com/WarRaft/wc3-run))
 
 ## At a glance
 
-- **`article.txt2`**: the article. Open it in VS Code with its preview;
-  check it with the wc3 MCP's `txt2_check`.
-- **`images/`**: its pictures, every one named by the article.
-- **`shots/`**: how the pictures are made again.
-- **Picture links** are `https://raw.githubusercontent.com/WarRaft/xgm/main/images/<name>.jpg`:
-  they work once this folder is the public repo `WarRaft/xgm`. Uploaded to
-  XGM instead, the part before `<name>.jpg` is replaced.
-- **Status:** written, published nowhere.
+- **Text:** `<article>.<language>.txt2`. A translation is a file beside
+  the original with the same pictures.
+- **Pictures:** `images/`, shared by all the articles and linked as
+  `https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/<name>.jpg`.
+  **A picture's name is never changed**: published articles link to it.
+- **Check:** the `wc3` MCP server's `txt2_check`.
 
 ## Rules
 
-- **Written as finished.** The article says what the toolchain does with
-  everything planned done, so it needs no edits as releases come. What's
-  ahead of the code is listed below, and leaves the list when it's done.
-- **Real pictures only.** A picture is the program's own window. Obscene
-  words in the site's chat are blurred, nothing else is changed.
-- Decisions still open (a language of our own, a campaign editor) aren't
-  promised.
+- **Written as finished:** an article describes the tools with what's
+  planned done, so releases don't make it old. What's ahead of the code is
+  listed below and leaves the list when it's done.
+- **Real pictures only:** the programs' own windows, cropped. Obscene
+  words in the site's chat are blurred.
+- Decisions still open aren't promised.
 
 ## Ahead of the code
 
-Check this list before publishing (2026-12-14):
+As of 2026-12-14:
 
 | The article says | Now |
 |---|---|
-| `assets.bni`: models and textures from the store by hash, skins, credits made by themselves, the launcher downloading them, the compatible build | designed (website-rs README, "Asset store"), not all there |
-| One window to pick a model anywhere: the game, the project, the store | planned (wc3-rs README) |
+| `assets.bni`: a map's models and textures from the store, skins, credits, the launcher downloading them, the compatible build | designed, not all there ([website-rs](https://github.com/WarRaft/website-rs), "Asset store") |
+| One window to pick a model anywhere: the game, the project, the store | planned |
 | Players with wc3-run and with the original 1.26a play together | replays recorded on Windows play the same; a live mixed game is untested |
 
-## Pictures again
+## Making the pictures again
 
-    cd ../wc3-rs/extension
-    E2E_SUITE=../../../xgm/shots/suite.js E2E_OUT=<raw>/xgm3 \
+With the repositories side by side, `<raw>` a folder for the uncropped
+shots:
+
+    cd wc3-rs/extension
+    E2E_SUITE=../../../wc3-articles/shots/suite.js E2E_OUT=<raw>/xgm3 \
       XGM_PICTURE=<a picture> XGM_SHEET=<a sheet of icons> node e2e/run.js [steps]
-    node ../../xgm/shots/site.js <raw>/site
-    ../../xgm/shots/pictures.sh <raw>
+    node ../../wc3-articles/shots/site.js <raw>/site
+    ../../wc3-articles/shots/pictures.sh <raw>
 
-`pictures.sh` names the raw file of each picture: the editor's
-(`xgm2`, `xgm3`, `xgm4` the Reforged map with `E2E_HD=1`), wc3-run's
-(`WC3RUN_SHOT`, `WC3RUN_LAYERS=1`; "before" is `WC3RUN_SHADOWS`,
-`_CONTACT`, `_SSAO`, `_REFLECTIONS`, `_PIXEL_LIGHTS`, `_A2C` at 0), the
-launcher's window. Look at each before publishing: the site's chat and
-tags are its users'.
+`shots/pictures.sh` crops them into `images/` and says which raw file each
+comes from: the editor's (`xgm2`, `xgm3`; `xgm4` is the Reforged map, with
+`E2E_HD=1`), wc3-run's (`WC3RUN_SHOT`, `WC3RUN_LAYERS=1`; "before" has
+`WC3RUN_SHADOWS`, `_CONTACT`, `_SSAO`, `_REFLECTIONS`, `_PIXEL_LIGHTS` and
+`_A2C` at 0) and the launcher's window. Look at each one before publishing:
+the site's chat and tags are written by its users.
+
+## License
+
+The texts and scripts are [CC0 1.0](LICENSE). The pictures show
+Warcraft III, whose art is Blizzard Entertainment's, and maps by their
+authors, named at the article's end.

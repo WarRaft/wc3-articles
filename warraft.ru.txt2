@@ -12,7 +12,7 @@
 
 Всё бесплатно, исходники открыты: [github.com/WarRaft](https://github.com/WarRaft).
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-overview.jpg - Карта в World Editor внутри VS Code
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-overview.jpg - Карта в World Editor внутри VS Code
 
 ((tile Расширение для VS Code
 https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3
@@ -71,7 +71,7 @@ sources=src
 out=build/map.w3x
 ```
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/project-bni.jpg - Проект в проводнике: карта открыта как папка, рядом код и триггеры
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/project-bni.jpg - Проект в проводнике: карта открыта как папка, рядом код и триггеры
 
 ### Слои
 
@@ -89,14 +89,14 @@ out=build/map.w3x
 
 Если карта защищена и список файлов из неё вырезан, поможет {{Restore (listfile)}}: имена восстанавливаются по скрипту, объектам и моделям. Файлы, имена которых так и не нашлись, при сборке переносятся как есть, карта остаётся рабочей.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/map-page.jpg - Страница карты: открыть в World Editor, восстановить имена, превратить в папку
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/map-page.jpg - Страница карты: открыть в World Editor, восстановить имена, превратить в папку
 
 ### Настройки
 
 Настройки проекта можно править текстом или на странице с пояснением к каждому пункту. Это один и тот же документ: меняете на странице, меняется текст, и наоборот. Отдельная команда показывает рядом {{wc3.bni}} со всеми значениями по умолчанию.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/project-settings.jpg - Настройки проекта
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/project-all.jpg - Слева то, что написали вы, справа всё остальное со значениями по умолчанию
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/project-settings.jpg - Настройки проекта
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/project-all.jpg - Слева то, что написали вы, справа всё остальное со значениями по умолчанию
 
 !!Главный принцип:!! текст всегда первичен. Любой визуальный редактор правит обычный текстовый документ, поэтому везде работают отмена, поиск, сравнение версий и обычное сохранение. Превью тоже следует за несохранённым текстом: вы печатаете, картинка меняется.
 
@@ -106,13 +106,13 @@ out=build/map.w3x
 
 Это не надстройка над старым редактором, а свой, написанный с нуля. Он открывается вкладкой в VS Code на любой системе и рисует карту так, как её рисует игра: рельеф с вариациями тайлов, утёсы, воду, тени, туман, юнитов с анимациями, частицы и ленты.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-close.jpg - Анимации, частицы, свет и тени такие же, как в игре
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-close.jpg - Анимации, частицы, свет и тени такие же, как в игре
 
 ### Время суток и свет
 
 Солнце и луна берутся из моделей света самой игры. Ползунок в панели переводит время, а кнопка рядом запускает полный цикл дня.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-night.jpg - То же место ночью
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-night.jpg - То же место ночью
 
 ### Две камеры
 
@@ -125,29 +125,29 @@ out=build/map.w3x
 
 Есть всё привычное: поднять, опустить, плато, сгладить, шум, утёсы на уровень вверх и вниз, рампы, мелкая и глубокая вода, порча, граница карты. Есть и своё, например кисть {{Ripple}}, которая расходится от центра волнами. Кисть бывает круглой, квадратной и ромбом, размер меняется клавишами {{−}} и {{=}}. Мазок целиком отменяется одним {{Ctrl+Z}}.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-tool-raise.jpg - Кисти рельефа
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-tool-texture.jpg - Текстуры тайлсета и их вариации
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-tool-raise.jpg - Кисти рельефа
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-tool-texture.jpg - Текстуры тайлсета и их вариации
 
 ### Проходимость
 
 Проходимость рисуется прямо по карте, клетка в клетку: в одной клетке рельефа их шестнадцать. Три запрета (ходить, летать, строить) включаются по отдельности, а операций тоже три: заменить, добавить, убрать. До щелчка редактор подсвечивает клетки, которые закрасит кисть.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/pathing-shapes.jpg - Круг, квадрат и ромб. Красный: нельзя ходить, зелёный: нельзя летать, синий: нельзя строить
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/pathing-operations.jpg - Одна кисть поверх трёх одинаковых квадратов: заменить, добавить, убрать
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/pathing-shapes.jpg - Круг, квадрат и ромб. Красный: нельзя ходить, зелёный: нельзя летать, синий: нельзя строить
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/pathing-operations.jpg - Одна кисть поверх трёх одинаковых квадратов: заменить, добавить, убрать
 
 Всю карту проходимости можно выгрузить в PNG, дорисовать в графическом редакторе и загрузить назад.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-pathing.jpg - Слой проходимости поверх карты
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-pathing.jpg - Слой проходимости поверх карты
 
 ### Юниты, декорации, предметы
 
 В палитре есть все типы игры и карты, с иконками, поиском и группами как в World Editor. Ставить, таскать, вращать, выделять рамкой, копировать и вставлять можно сразу много объектов. Случайный поворот и случайный размер соблюдают пределы, заданные самой декорации.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-tool-place.jpg - Палитра объектов
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-tool-place.jpg - Палитра объектов
 
 У выделенного объекта меняется всё, что хранит карта: координаты, поворот, масштаб по осям, владелец, здоровье и мана в процентах, уровень и характеристики героя, инвентарь, способности, таблицы выпадения предметов, золото в шахте.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-thing.jpg - Свойства выделенного объекта
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-thing.jpg - Свойства выделенного объекта
 
 Там же показано, **какие триггеры используют этот объект**. Щелчок по строке открывает нужный триггер.
 
@@ -155,29 +155,29 @@ out=build/map.w3x
 
 Регионы рисуются мышью по сетке, переименовываются на месте, к ним привязываются погода и звук. Камеру можно создать из текущего вида, посмотреть через неё и поправить любое поле. Звук выбирается из файлов игры и карты с прослушиванием прямо в редакторе.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-tool-regions.jpg - Регионы
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-tool-cameras.jpg - Камеры
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-tool-sounds.jpg - Звуки
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-tool-regions.jpg - Регионы
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-tool-cameras.jpg - Камеры
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-tool-sounds.jpg - Звуки
 
 ### Размер карты и тайлы
 
 Карту можно увеличить или уменьшить с любой стороны, всё стоящее на ней останется на своих местах. Набор тайлов меняется с заменой: убранный тайл превращается в тот, который вы выбрали. Любому тайлу задаётся проходимость сразу на всей карте.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-map.jpg - Размеры, игровая область, тайлы
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-map.jpg - Размеры, игровая область, тайлы
 
 ### Сведения о карте, константы, интерфейс
 
 Описание, экран загрузки, туман, погода, игроки, союзы, случайные группы, таблицы предметов, запреты технологий. Игровые константы и интерфейс редактируются там же, рядом со значением игры, к которому можно вернуться одной кнопкой.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-info.jpg - Сведения о карте
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-constants.jpg - Игровые константы
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-interface.jpg - Интерфейс игры: иконки видны сразу
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-info.jpg - Сведения о карте
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-constants.jpg - Игровые константы
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-interface.jpg - Интерфейс игры: иконки видны сразу
 
 ### Импорт
 
 Список импорта показывает путь файла в карте, отсутствующие файлы и предпросмотр: картинка видна, звук проигрывается.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-imports.jpg - Менеджер импорта
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-imports.jpg - Менеджер импорта
 
 ### Производные файлы
 
@@ -187,10 +187,10 @@ out=build/map.w3x
 
 Карты Reforged открываются тем же редактором, включая HD-модели с картами нормалей, отражениями и свечением.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-hd.jpg - Карта Reforged с HD-графикой
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-hd.jpg - Карта Reforged с HD-графикой
 
 ((cut Все клавиши
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/we-help.jpg - Справка по управлению, F1
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/we-help.jpg - Справка по управлению, F1
 ))
 
 ---
@@ -199,7 +199,7 @@ out=build/map.w3x
 
 Юниты, предметы, способности, баффы, декорации, разрушаемые и улучшения. Значения игры и изменения карты показаны вместе, но хранятся раздельно: любое поле возвращается к исходному одной кнопкой.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/obj-unit.jpg - Паладин: иконки, модель, списки по именам
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/obj-unit.jpg - Паладин: иконки, модель, списки по именам
 
 - **Фильтры**: сражение, кампания, герои, здания, каждая раса своей кнопкой.
 - **Список иконками**: найти нужную способность по картинке быстрее, чем по названию.
@@ -209,9 +209,9 @@ out=build/map.w3x
 - **Экспорт и импорт** каждого вида отдельно.
 - Правка сразу видна на карте: поменяли размер модели, и стоящие на карте юниты изменились.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/obj-ability.jpg - Способность: каждый уровень своей строкой
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/obj-icons.jpg - Объекты иконками
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/obj-raw.jpg - Сырые данные
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/obj-ability.jpg - Способность: каждый уровень своей строкой
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/obj-icons.jpg - Объекты иконками
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/obj-raw.jpg - Сырые данные
 
 ---
 
@@ -219,7 +219,7 @@ out=build/map.w3x
 
 GUI-триггеры остались такими, какими вы их знаете: те же фразы, те же иконки, те же параметры. Изменилось всё вокруг.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/trg-tree.jpg - Дерево триггеров карты
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/trg-tree.jpg - Дерево триггеров карты
 
 Триггеры живут либо внутри карты, либо отдельными файлами {{.trg}}, по файлу на триггер. Во втором случае их можно хранить в git, сравнивать и переносить между картами. Карта раскладывается на файлы одной командой {{Extract Triggers…}}.
 
@@ -237,7 +237,7 @@ action=IfThenElseMultiple()
 action=CustomScriptCode("call BJDebugMsg(\"level up\")")
 ```
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/trg-one.jpg - Тот же триггер в визуальном редакторе
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/trg-one.jpg - Тот же триггер в визуальном редакторе
 
 Что добавилось:
 
@@ -251,9 +251,9 @@ action=CustomScriptCode("call BJDebugMsg(\"level up\")")
 
 Рядом можно открыть код, который получится при сборке, причём на любом из трёх языков. Он обновляется, пока вы правите триггер.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/trg-jass.jpg - JASS
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/trg-lua.jpg - Lua
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/trg-as.jpg - AngelScript
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/trg-jass.jpg - JASS
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/trg-lua.jpg - Lua
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/trg-as.jpg - AngelScript
 
 Любой триггер можно превратить в код командой {{Convert to Custom Text}}. Поддерживаются расширения GUI в духе YDWE: свои функции добавляются файлом {{TriggerData.patch.txt}} в проекте, стандартные файлы игры при этом не трогаются.
 
@@ -267,8 +267,8 @@ action=CustomScriptCode("call BJDebugMsg(\"level up\")")
 
 Проверяется не только синтаксис. Редактор знает типы, нативки вашей версии игры и весь код проекта, поэтому неверный аргумент подчёркивается при наборе.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-vjass.jpg - Лишняя переменная, нехватка аргумента и строка вместо числа
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-error.jpg - Сообщение об ошибке на месте
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-vjass.jpg - Лишняя переменная, нехватка аргумента и строка вместо числа
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-error.jpg - Сообщение об ошибке на месте
 
 Кроме ошибок есть десятки проверок на то, что работает, но работает плохо:
 
@@ -290,7 +290,7 @@ action=CustomScriptCode("call BJDebugMsg(\"level up\")")
 
 При наведении видно объявление и описание функции, а для строкового кода вроде {{'hfoo'}} название объекта из игры. Описания нативок приходят с [warraft.org](https://warraft.org/declarations), их дополняет сообщество. Из подсказки можно перейти к обсуждению этой нативки.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-hover.jpg - Описание нативки при наведении
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-hover.jpg - Описание нативки при наведении
 
 Есть и всё остальное, чего ждёшь от нормальной среды: переход к определению, поиск использований, переименование по смыслу, структура файла, форматирование, сворачивание, подсветка вхождений.
 
@@ -312,13 +312,13 @@ endfunction
 
 Поведение сверено с исходниками JassHelper и AdicHelper. Работают библиотеки, структуры, интерфейсы, модули, текстовые макросы, {{hook}}, {{//! import}}, {{//! external}} (ObjectMerger тоже) и библиотека cJass. Макрос можно развернуть и посмотреть, что из него вышло.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-zinc.jpg - Zinc
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-cjass.jpg - Слева cJass, справа тот же файл с развёрнутыми макросами
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-zinc.jpg - Zinc
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-cjass.jpg - Слева cJass, справа тот же файл с развёрнутыми макросами
 
 ### Lua и AngelScript
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-lua.jpg - Lua
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/code-as.jpg - AngelScript для UjAPI
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-lua.jpg - Lua
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/code-as.jpg - AngelScript для UjAPI
 
 AngelScript проверяется двумя способами сразу: нашим анализатором и настоящим компилятором языка, тем же, что встроен в UjAPI.
 
@@ -359,7 +359,7 @@ jvm | wc3-run, наша виртуальная машина
 
 Каждый бинарный файл карты открывается текстом, проверяется при вводе и записывается обратно в тот же бинарный формат. Справа серым идут подсказки: название поля, тип, имя объекта.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/txt-units.jpg - Объекты карты текстом
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/txt-units.jpg - Объекты карты текстом
 
 Файл | Что внутри
 -
@@ -375,15 +375,15 @@ jvm | wc3-run, наша виртуальная машина
 
 Это значит, что массовую правку можно сделать обычной заменой по файлу, а разницу между двумя версиями карты прочитать глазами.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/txt-info.jpg - Сведения о карте
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/txt-cameras.jpg - Камеры
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/txt-strings.jpg - Строки: наведите на TRIGSTR в любом файле, и увидите текст
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/txt-info.jpg - Сведения о карте
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/txt-cameras.jpg - Камеры
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/txt-strings.jpg - Строки: наведите на TRIGSTR в любом файле, и увидите текст
 
 ### Реплеи
 
 Реплей открывается как журнал партии: настройки лобби, игроки, а дальше каждое действие с отметкой времени. После правки имён или чата файл сохраняется и по-прежнему проигрывается.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/txt-replay.jpg - Реплей текстом
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/txt-replay.jpg - Реплей текстом
 
 ---
 
@@ -391,7 +391,7 @@ jvm | wc3-run, наша виртуальная машина
 
 Просмотрщик открывает {{.mdx}} и {{.mdl}} из карты, из папки и прямо из архивов игры. Анимации, частицы, ленты, цвет команды, свет, камеры и звуки событий работают.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model.jpg - Паладин из архива игры
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model.jpg - Паладин из архива игры
 
 - **Материалы и текстуры**: слои, режимы наложения, анимации текстур, какая текстура где используется.
 - **Проверка модели**: ошибки, из-за которых модель падает или ведёт себя странно, и лишнее, что можно выбросить.
@@ -400,13 +400,13 @@ jvm | wc3-run, наша виртуальная машина
 - **MDX и MDL** превращаются друг в друга, а саму модель можно править текстом с подсветкой.
 - **Экспорт** в glTF и кадры: анимированный WebP с прозрачным фоном готов для поста или иконки.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-materials.jpg - Материалы
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-textures.jpg - Текстуры модели
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-sanity.jpg - Проверка модели
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-bones.jpg - Кости, точки крепления, столкновения
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-edit.jpg - Режим правки
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-particles.jpg - Излучатели частиц феникса
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/model-text.jpg - Модель как текст
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-materials.jpg - Материалы
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-textures.jpg - Текстуры модели
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-sanity.jpg - Проверка модели
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-bones.jpg - Кости, точки крепления, столкновения
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-edit.jpg - Режим правки
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-particles.jpg - Излучатели частиц феникса
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/model-text.jpg - Модель как текст
 
 Где бы ни называлась модель, в объекте, в триггере или на карте, её можно выбрать одним и тем же окном: из файлов игры, из проекта или из хранилища warraft.org.
 
@@ -416,32 +416,32 @@ jvm | wc3-run, наша виртуальная машина
 
 Один просмотрщик для BLP, DDS, TGA, PNG, JPEG, WebP, PSD и прочих. Видны мипмапы, каналы, прозрачность и формат сжатия. BLP открывается любой, и со сжатием JPEG, и палитровый, и DXT, даже если часть мипов испорчена.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/img-blp.jpg - BLP прямо из карты
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/img-blp.jpg - BLP прямо из карты
 
 ### Правка
 
 Обрезка, повороты, размер, приведение к степеням двойки, отмена. Сохранение в том же формате или в другом. Целая папка конвертируется одной командой.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/img-edit.jpg - Простая правка без графического редактора
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/img-edit.jpg - Простая правка без графического редактора
 
 ### Иконки из одной картинки
 
 Вы кладёте в проект квадратную картинку, а обычную, неактивную и пассивную иконки с рамками редактор делает сам. Они доступны в редакторе объектов сразу, а в карту при сборке попадают только те, что используются. Свой набор рамок описывается небольшим файлом.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/img-icons.jpg - Все варианты иконки из одной картинки
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/img-icons.jpg - Все варианты иконки из одной картинки
 
 ### Удаление фона
 
 Нейросеть вырезает персонажа **на вашем компьютере**, картинка никуда не отправляется. Сеть выбирается из списка, от маленькой и быстрой до большой и точной. Результат можно обвести контуром, как наклейку.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/img-cutout.jpg - Фон убран
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/img-sticker.jpg - Тот же рисунок с обводкой
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/img-cutout.jpg - Фон убран
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/img-sticker.jpg - Тот же рисунок с обводкой
 
 ### Нарезка листа
 
 Лист иконок режется по сетке. Размер ячеек и отступы редактор угадывает сам, а поправить их можно мышью.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/img-grid.jpg - Нарезка листа
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/img-grid.jpg - Нарезка листа
 
 ---
 
@@ -453,19 +453,19 @@ jvm | wc3-run, наша виртуальная машина
 
 Файл {{.fdf}} рисуется рядом с текстом так, как его разложит игра: со шрифтами, рамками, моделями и наследованием от файлов игры. Фрейм выбирается щелчком и двигается мышью, числа в тексте меняются сами.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/ui-fdf.jpg - FDF и его превью
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/ui-fdf.jpg - FDF и его превью
 
 ### Консоль карты
 
 Консоль рисует нижнюю панель игры для юнитов вашей карты: портрет, характеристики, кнопки способностей, инвентарь. Игра для этого не запускается. Внутри исполняется **код вашей карты**: создаются фреймы, тикают таймеры, срабатывают триггеры от нажатий, юниты получают приказы, тратят ману, лечатся и сражаются. Время при этом идёт по шагам, так что интерфейс отлаживается спокойно.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/ui-console.jpg - Панель паладина в редакторе, без игры
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/ui-console.jpg - Панель паладина в редакторе, без игры
 
 ### Edit UI
 
 Третий способ правит интерфейс в запущенной игре. Рядом с ней открывается дерево всех фреймов: меняете положение, текст или текстуру и сразу видите результат. Затем редактор отдаёт готовый код на JASS или FDF. А окно слоёв раскладывает интерфейс в пространстве, как это делали браузеры со страницами:
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/game-layers.jpg - Интерфейс игры, разобранный на слои
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/game-layers.jpg - Интерфейс игры, разобранный на слои
 
 ---
 
@@ -473,25 +473,25 @@ jvm | wc3-run, наша виртуальная машина
 
 **Редактор ИИ.** Файлы {{.wai}} открываются со всеми вкладками: герои, постройка, волны атак, условия. На выходе скрипт {{.ai}}.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/ai-building.jpg - Порядок постройки
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/ai-conditions.jpg - Условия теми же фразами, что в триггерах
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/ai-building.jpg - Порядок постройки
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/ai-conditions.jpg - Условия теми же фразами, что в триггерах
 
 **Таблицы SLK** с закреплённой шапкой, фильтром строк и поиском. Таблица и текст под ней это один документ.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/slk.jpg - UnitBalance.slk
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/slk.jpg - UnitBalance.slk
 
 **Файлы игры.** Архивы MPQ и CASC открываются проводником с картинками моделей и текстур. Файл можно посмотреть на месте или забрать в проект.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/storage-paladin.jpg - Папка паладина: текстура, модель и голос
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/storage-icons.jpg - Иконки команд
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/storage-paladin.jpg - Папка паладина: текстура, модель и голос
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/storage-icons.jpg - Иконки команд
 
 **Hex-редактор** для любого файла. Если редактор не смог прочитать файл, он откроет его здесь и отметит байт, на котором остановился.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/hex.jpg - Любой файл побайтно
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/hex.jpg - Любой файл побайтно
 
 **txt2.** Разметка XGM с подсветкой, проверкой и живым превью. Эта статья в нём и написана.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/txt2.jpg - Статья и её превью
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/txt2.jpg - Статья и её превью
 
 ---
 
@@ -499,7 +499,7 @@ jvm | wc3-run, наша виртуальная машина
 
 **wc3-run** запускает оригинальную Warcraft III 1.26a на macOS, Windows и Linux. Wine не нужен: внутри свой эмулятор x86, свой загрузчик {{Game.dll}} и свои реализации тех функций Windows, которые вызывает игра. Файлы игры берутся из вашей папки, в самой программе их нет.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/game-shadows.jpg - Обычная карта из поставки игры в wc3-run
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/game-shadows.jpg - Обычная карта из поставки игры в wc3-run
 
 ### Та же игра
 
@@ -519,10 +519,10 @@ jvm | wc3-run, наша виртуальная машина
 
 ((layout
 ((block50
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/game-before.jpg - Как рисует игра
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/game-before.jpg - Как рисует игра
 ))
 ((block50
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/game-after.jpg - Как рисует wc3-run
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/game-after.jpg - Как рисует wc3-run
 ))
 ))
 
@@ -538,8 +538,8 @@ jvm | wc3-run, наша виртуальная машина
 
 Тем, кому нужен сам {{war3.exe}} на Windows, подойдёт [ujapi-cpp](https://github.com/WarRaft/ujapi-cpp): небольшой лаунчер с библиотекой, который даёт обычной 1.26a тот же рендер на Direct3D 11 или Vulkan, тени, отражения и любые символы в чате.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/ujapi-water.jpg - Обычная 1.26a на Windows: тени и отражения на воде
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/ujapi-chat.jpg - Любые символы в чате 1.26a
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/ujapi-water.jpg - Обычная 1.26a на Windows: тени и отражения на воде
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/ujapi-chat.jpg - Любые символы в чате 1.26a
 
 ---
 
@@ -560,7 +560,7 @@ jvm | wc3-run, наша виртуальная машина
 - удержание фреймов игры, чтобы она не возвращала своё положение и текст;
 - запуск функции по значению типа {{code}}.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/game-frames.jpg - Карта для 1.26a со своей панелью на фреймах
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/game-frames.jpg - Карта для 1.26a со своей панелью на фреймах
 
 Имена и поведение повторяют Reforged и UjAPI, чтобы знакомый код работал без переделки.
 
@@ -570,7 +570,7 @@ jvm | wc3-run, наша виртуальная машина
 
 Лаунчер собирает всё для игрока: выбрал карту, зашёл в лобби, играешь. Он использует родной интерфейс системы: AppKit на macOS, Win32 на Windows, GTK на Linux, со светлой и тёмной темой.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/launcher-games.jpg - Список карт с сайта
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/launcher-games.jpg - Список карт с сайта
 
 - **Карты** берутся с warraft.org. Поиск, фильтр по числу игроков, скрытие по тегам.
 - **Лобби** живёт на сайте, а не в игре: слоты, расы, цвета, союзы, компьютерные игроки, фора, чат.
@@ -594,16 +594,16 @@ jvm | wc3-run, наша виртуальная машина
 
 Карта публикуется прямо из VS Code одной командой или загружается на сайте. Название, описание, число игроков, превью и миникарту сайт читает из самой карты. Новая версия становится ответом к посту, и ссылка на скачивание всегда ведёт на свежую. Захостить карту можно тут же.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-map.jpg - Страница карты
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-games.jpg - Карты, в которые можно поиграть
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-map.jpg - Страница карты
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-games.jpg - Карты, в которые можно поиграть
 
 ### Модели и текстуры
 
 Модели игры уже разложены по тегам, у каждой живой просмотр в браузере: можно крутить, включать анимации и примерять другие текстуры.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-models.jpg - Каталог моделей
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-model.jpg - Модель в браузере, её анимации и текстуры
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-textures.jpg - Каталог текстур
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-models.jpg - Каталог моделей
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-model.jpg - Модель в браузере, её анимации и текстуры
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-textures.jpg - Каталог текстур
 
 Хранилище узнаёт файлы **по содержимому**:
 
@@ -621,12 +621,12 @@ jvm | wc3-run, наша виртуальная машина
 
 У каждой нативки, функции и константы свой пост: объявление, параметры, известные ошибки, в какой версии появилась, где используется. Названия в коде любого поста сами становятся ссылками. Эти же описания вы видите в подсказках VS Code.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-native.jpg - Страница нативки с результатами проверки в игре
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-declarations.jpg - Поиск по объявлениям
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-native.jpg - Страница нативки с результатами проверки в игре
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-declarations.jpg - Поиск по объявлениям
 
 Статьи складываются в книги с оглавлением. Здесь уже есть документация JASS и руководство cJass.
 
-<> https://raw.githubusercontent.com/WarRaft/xgm/main/images/site-book.jpg - Статья из книги о JASS
+<> https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/site-book.jpg - Статья из книги о JASS
 
 ### Правки и переводы
 
