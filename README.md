@@ -14,7 +14,7 @@ models and documentation.
 The articles are written in `.txt2`, the markup of
 [XGM](https://xgm.guru). GitHub shows it as plain text; the
 [VS Code extension](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3)
-shows it laid out, with the pictures.
+shows it laid out.
 
 ## What it covers
 
@@ -36,9 +36,13 @@ shows it laid out, with the pictures.
 
 - **Text:** `<article>.<language>.txt2`. A translation is a file beside
   the original with the same pictures.
-- **Pictures:** `images/`, shared by all the articles and linked as
-  `https://raw.githubusercontent.com/WarRaft/wc3-articles/main/images/<name>.jpg`.
-  **A picture's name is never changed**: published articles link to it.
+- **Pictures:** `images/`, shared by all the articles and named in the
+  text as XGM's attached files, `[файл: <name>.jpg]`, the caption under it
+  in italics. XGM doesn't show pictures from GitHub: they're uploaded with
+  the article, so **a picture's name is never changed**. `cover.jpg` (3:2)
+  is the cover.
+- **XGM's tags are written in Russian** (`((кат`, `((плитка`, `((макет`,
+  `((опрос`): its site doesn't read `((cut`.
 - **Check:** the `wc3` MCP server's `txt2_check`.
 
 ## Rules
