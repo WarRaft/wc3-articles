@@ -795,4 +795,4 @@ Reading each format is a separate Rust library: MPQ, CASC, BLP, MDX, objects, te
 
 This project stands on the community's work. HiveWE showed how to draw the terrain, and its pathing palette made its way to us. Ladislav Zezula's StormLib showed how MPQ is built. JassHelper, AdicHelper and pjass remain the reference for their languages, and jassdoc gave the first descriptions of natives. Retera's Model Studio and mdx-m3-viewer taught us to understand models. Unryze makes UjAPI, GlitchLxrd sends changes to the editor, and Hive and XGM have kept the knowledge of the game for over twenty years.
 
-The maps in the screenshots are Diablo III Warcraft (CloudWolf Studios), Castle Revival ARPG (Hate and Beyhut) and "The Last Guardians" (Sladkoegka).
+The maps in the screenshots are [URL='https://www.hiveworkshop.com/threads/diablo-iii-warcraft-beta-v1-19b.112705/']Diablo III Warcraft[/URL] (CloudWolf Studios), Castle Revival ARPG (Hate and Beyhut) and "The Last Guardians" (Sladkoegka).
