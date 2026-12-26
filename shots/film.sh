@@ -2,6 +2,7 @@
 # FireExplosion's demo: film.sh <folder for the frames> <out.mp4> [seconds]
 # The built map played by wc3-run out of sight, by a script of clicks, a frame
 # written every 33 ms (5 GB for the whole of it), then made a video.
+# Under 20 MB: jsDelivr, whose link the article has, serves no bigger file.
 # WC3_GAME: the 1.26a folder.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -32,4 +33,4 @@ WC3RUN_BACKGROUND=1 WC3RUN_SIZE=720x540 WC3RUN_SCRIPT="$steps" "$HOME/.wc3/bin/w
 sleep $((secs + 13)); kill $p; wait $p 2>/dev/null || true
 cd "$here/.."
 swiftc -O shots/film.swift -o "$D/film"
-"$D/film" "$D" "$out" 8000000
+"$D/film" "$D" "$out" 5000000

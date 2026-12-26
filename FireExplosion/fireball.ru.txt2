@@ -1,10 +1,10 @@
-# Вайбкодинг по шагам: «Огненный взрыв» на чистом JASS
+# Вайбкодинг по шагам: «Огненный взрыв» от запроса до карты
 
 !!Кто это пишет.!! Текст написала нейронка: Claude Opus 5.6 в Claude Code. Она же переписывала код и снимала картинки и видео. «Автор» ниже это автор проекта [WarRaft](https://xgm.guru/p/100/warraft): от автора задачи, решения и приёмка результата.
 
-Поводом стала статья PUVer [«Вайбкодинг: Первые шаги»](https://xgm.guru/p/wc3/Vaybkoding-Pervye-shagi-Navaybkodil-sposobnost-ccE): в ней есть способность и её код, но нет самих шагов. Автор хотел показать недостающее: как по шагам, с нейронкой и WarRaft, довести ту же способность до чистого JASS, собрать карту и проверить её в настоящей 1.26a.
+Поводом стала статья PUVer [«Вайбкодинг: Первые шаги»](https://xgm.guru/p/wc3/Vaybkoding-Pervye-shagi-Navaybkodil-sposobnost-ccE): в ней есть способность и её код, но нет самих шагов. Автор хотел показать недостающее: как по шагам, с нейронкой и WarRaft, довести ту же способность до понятного кода, собрать карту и проверить её в настоящей 1.26a.
 
-https://github.com/WarRaft/wc3-articles/raw/main/FireExplosion/demo.mp4
+https://cdn.jsdelivr.net/gh/WarRaft/wc3-articles@main/FireExplosion/demo.mp4
 
 [файл: phases.jpg] - Прицел, полёт, взрыв с осколками, горение
 
@@ -17,21 +17,24 @@ https://github.com/WarRaft/wc3-articles/raw/main/FireExplosion/demo.mp4
 3. Подключаем нейронку
 4. Выносим код из триггера
 5. Читаем, что там навайбкодили
-6. Переписываем на чистый JASS
+6. Переписываем, чтобы читалось
 7. Проверяем и собираем
 8. Проверяем в игре
 9. Скрипт для проверки
 10. Ландшафт
 11. Что решал автор
+12. Что пишете вы и что уходит в карту
 
 ---
 
 # 1. Что понадобится
 
-- [VS Code](https://code.visualstudio.com) и [расширение WarRaft](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3) версии 0.0.57 или новее. В нём редактор карт, проверка кода, сборка и **MCP-сервер**, то есть набор инструментов, через которые нейронка работает с картой.
+- [VS Code](https://code.visualstudio.com) и [расширение WarRaft](https://marketplace.visualstudio.com/items?itemName=WarRaft.wc3) последней версии. В нём редактор карт, проверка кода, сборка и **MCP-сервер**, то есть набор инструментов, через которые нейронка работает с картой.
 - Ассистент, который умеет MCP. Автор работал в Claude Code.
-- Папка с Warcraft III 1.26a.
+- Папка с Warcraft III 1.26a. Система любая: расширение само запускает эту версию на Windows, macOS и Linux, Wine не нужен.
 - Карта. Здесь это {{FireExplotion.w3x}} со способностью PUVer: объекты, иконка и код в триггере уже есть.
+
+Всё, что описано ниже, делалось на macOS: код, ландшафт, сборка, проверка в игре, картинки и видео. На Windows и Linux эту карту Claude не запускал.
 
 !!Важно:!! объекты здесь не создавались с нуля. Способность {{A000}}, думми снаряда {{n000}} и думми взрыва {{n001}} уже лежали в карте. Если переносите код к себе, перенесите и их.
 
@@ -63,9 +66,10 @@ sources=src
 
 [build]
 out=build/FireExplotion.w3x
+uglify=1
 ```
 
-Читается так: взять карту, добавить код из {{src}}, готовое положить в {{build}}. Исходный {{.w3x}} сборка не трогает. По умолчанию готовая карта называется {{build/map.w3x}}, в этом проекте строка {{out}} исправлена.
+Читается так: взять карту, добавить код из {{src}}, готовое положить в {{build}}. Исходный {{.w3x}} сборка не трогает. Строка {{uglify=1}} добавлена руками: сборка сократит имена в скрипте, что из этого выходит, показано в конце статьи.
 
 [файл: project.jpg] - Проект целиком: карта, папка с кодом и настройки
 
@@ -79,13 +83,9 @@ out=build/FireExplotion.w3x
 claude
 ```
 
-Он увидит {{.mcp.json}} и спросит, разрешить ли сервер {{wc3}}. Разрешайте. Если проект уже был, а {{.mcp.json}} в нём нет, его пишет команда {{WC3: Write .mcp.json for AI Agents}}.
+Файл {{.mcp.json}} уже создан вместе с проектом. Claude Code увидит его и спросит, разрешить ли сервер {{wc3}}. Разрешайте. Если Claude Code уже был открыт, сделайте {{/restart}}.
 
 Можно подключить сервер и сразу для всех папок: {{WC3: Set Up AI Agents for Every Folder}}. Тогда ассистент сам создаст проект там, где его ещё нет.
-
-!!Грабли:!! сервер подключается только при запуске ассистента. Если {{.mcp.json}} появился посреди разговора, выйдите и вернитесь командой {{claude --continue}}: разговор сохранится, а инструменты появятся.
-
-Claude на этом и споткнулся: сервера в разговоре не было, и вместо подключения он начал писать к нему собственный клиент. Автор остановил: «Зачем писать клиент? Всё должно подключаться штатно».
 
 ---
 
@@ -132,71 +132,73 @@ Claude и сам ошибся в счёте: сначала он учёл тол
 
 ---
 
-# 6. Переписываем на чистый JASS
+# 6. Переписываем, чтобы читалось
 
-> Проверь код, сделай {{// @jass.strict=1}} и проверь в игре.
+Рабочим код стал быстро, читаемым с третьей попытки.
 
-Строка {{// @jass.strict=1}} в начале файла включает строгий режим: только то, что понимает сама игра. {{library}}, {{struct}} и прочий vJASS становятся ошибкой. Автор хотел чистый JASS, и с этой строкой за ним следит проверка, а не обещание нейронки.
+1. **Массивы.** Claude разложил поля структур по массивам, со счётчиками и перестановкой последнего элемента на место удалённого. Работало, но читать это тяжело.
+2. **Хэштаблица.** Автор предложил проще: «Переделай на хэштаблицы». Счётчики и циклы ушли, но в каждом имени остался префикс {{Fireball_}}, а в каждой функции {{set x = null}}.
+3. **Область видимости.** Автор назвал это нечитаемой кашей и попросил {{scope}} из vJASS и команду Fix. Стало 309 строк вместо 444.
 
-### Вместо структур хэштаблица
+### Имена без префиксов
 
-Сначала Claude разложил поля структур по массивам, со счётчиками, перестановкой последнего элемента на место удалённого и одним общим таймером. Это работало, но автор предложил проще:
+Всё, что внутри {{scope Fireball}} помечено {{private}}, снаружи не видно. Имена {{Launch}} или {{Finish}} не столкнутся с чужими, даже если в карте есть такие же.
 
-> Переделай на хэштаблицы, так же проще будет.
+### Лишнее убирает Fix
 
-Так и вышло: 375 строк вместо 444. У каждого снаряда, горения и отложенного удаления свой таймер, а все данные лежат в одной таблице. Строка в ней это номер таймера, {{GetHandleId}}, столбец это поле:
+Кнопка Fix, волшебная палочка над кодом (у ассистента {{code_fix}}) убирает слова, которые ничего не меняют: {{call}}, {{set}}, {{local}}, {{takes nothing}}, {{globals}}. Правка делается, только если после неё код читается как та же самая программа. Нейронке скажите, что нужен и стиль: сама она эти слова по умолчанию не трогает.
+
+### Один таймер на одно дело
+
+У каждого снаряда, горения и взрыва свой таймер, а данные лежат в одной хэштаблице. Строка в ней это номер таймера, {{GetHandleId}}, столбец это поле:
 
 ```
-function FireballRemoval_AddDummy takes unit dummy, real time returns nothing
-    local timer t = CreateTimer()
-    call SaveUnitHandle(Fireball_table, GetHandleId(t), Fireball_KEY_DUMMY, dummy)
-    call TimerStart(t, time, false, function FireballRemoval_OnDummy)
-    set t = null
+private function ShowEffect takes string model, real x, real y
+    timer t = CreateTimer()
+    SaveEffectHandle(table, GetHandleId(t), FLAME, AddSpecialEffect(model, x, y))
+    TimerStart(t, 2.0, false, function OnEffectEnd)
+endfunction
+
+private function OnEffectEnd
+    timer t = GetExpiredTimer()
+    DestroyEffect(LoadEffectHandle(table, GetHandleId(t), FLAME))
+    Finish(t)
 endfunction
 ```
 
-Таймер сработал, и по его номеру находится всё, что с ним связано:
-
-```
-function FireballRemoval_OnDummy takes nothing returns nothing
-    call RemoveUnit(LoadUnitHandle(Fireball_table, GetHandleId(GetExpiredTimer()), Fireball_KEY_DUMMY))
-    call Fireball_Finish(GetExpiredTimer())
-endfunction
-```
-
-Счётчиков, циклов по списку и перестановок больше нет.
+Обнулять {{t}} не надо: это сделает сборка.
 
 ### Уборка в одном месте
 
-Кто закончил дело, вызывает {{Fireball_Finish}}. Она стирает строку целиком и удаляет таймер:
+Кто закончил дело, вызывает {{Finish}}. Она стирает строку целиком и удаляет таймер:
 
 ```
-function Fireball_Finish takes timer t returns nothing
-    call FlushChildHashtable(Fireball_table, GetHandleId(t))
-    call PauseTimer(t)
-    call DestroyTimer(t)
+private function Finish takes timer t
+    FlushChildHashtable(table, GetHandleId(t))
+    PauseTimer(t)
+    DestroyTimer(t)
 endfunction
 ```
 
 Забыть здесь {{FlushChildHashtable}} нельзя: данные останутся в таблице навсегда, и новый таймер с тем же номером получит чужие значения.
 
-[файл: code.jpg] - Уборка и отложенное удаление в редакторе
+[файл: code.jpg] - Уборка и взрыв в редакторе
 
 ### Шар и осколок
 
-В исходнике это были две структуры с почти одинаковым кодом. Теперь запуск и полёт у них общие, а различаются они функцией таймера, которую передают в {{FireballMissile_Launch}}. Вот весь осколок:
+В исходнике это были две структуры с почти одинаковым кодом. Теперь запуск и полёт у них общие, а различаются они функцией таймера, которую передают в {{Launch}}. Вот весь осколок:
 
 ```
-function FireballShard_OnTick takes nothing returns nothing
-    local integer id = GetHandleId(GetExpiredTimer())
-    local unit dummy = LoadUnitHandle(Fireball_table, id, Fireball_KEY_DUMMY)
-    if FireballMissile_Move(id, Fireball_SHARD_HEIGHT) then
-        call Fireball_Explode(GetUnitX(dummy), GetUnitY(dummy), Fireball_SHARD_EXPLOSION_SCALE, Fireball_SHARD_EXPLOSION_TIME)
-        call FireballMissile_Scorch(id, GetUnitX(dummy), GetUnitY(dummy), Fireball_SHARD_AOE)
-        call RemoveUnit(dummy)
-        call Fireball_Finish(GetExpiredTimer())
+private function OnShardTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    if Fly(id, SHARD_HEIGHT) then
+        Explode(GetUnitX(dummy), GetUnitY(dummy), 1.0, 1.5)
+        Scorch(id, SHARD_AOE, ShardDamage(LoadInteger(table, id, LEVEL), LoadInteger(table, id, INTEL)))
+        RemoveUnit(dummy)
+        Finish(t)
     endif
-    set dummy = null
 endfunction
 ```
 
@@ -206,22 +208,17 @@ endfunction
 
 ### Как это включается
 
-В строгом режиме нет {{initializer}} из vJASS, и Claude искал, чем его заменить. Автор подсказал: в WarRaft функций {{main}} может быть сколько угодно, сборка вливает их в {{main}} карты. Поэтому способность включает сама себя:
+Claude искал сложный путь, автор подсказал простой: в WarRaft функций {{main}} может быть сколько угодно, сборка вливает их в {{main}} карты. Поэтому способность включает сама себя:
 
 ```
-function main takes nothing returns nothing
-    local trigger t = CreateTrigger()
-    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-    call TriggerAddCondition(t, Condition(function Fireball_OnCast))
-    set t = null
+function main
+    trigger t = CreateTrigger()
+    TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+    TriggerAddAction(t, function OnCast)
 endfunction
 ```
 
 Положили файл в {{src}}, и способность есть. Убрали, и её нет.
-
-((кат Без WarRaft
-Несколько {{main}} умеет сливать только сборка WarRaft. В JNGP переименуйте {{main}} в {{InitTrig_Fireball}} и вставьте код в триггер {{Fireball}}, преобразованный в текст. Стандартный World Editor не поймёт блок {{globals}} посреди скрипта. Этот вариант не проверялся.
-))
 
 ---
 
@@ -236,10 +233,6 @@ endfunction
 Проверка видит типы, аргументы нативок, утечки и лишний код. К итоговым файлам у неё **ноль замечаний**.
 
 До игры есть ещё одна ступень: {{jass_state}} выполняет скрипт карты на виртуальной машине, без Warcraft. Руками это {{WC3: Run the Map's Script without the Game…}}. Инструменту говорят, кто, когда и куда бросает способность, а он показывает, что сделал скрипт. Так проверены броски на всех пяти уровнях, по юниту и себе под ноги: урон и горение проходят, все думми и таймеры удаляются.
-
-!!Грабли:!! {{GetHandleId}} на этой машине для всего возвращает 0, и строки таблицы сливаются в одну. Поэтому проверялась копия, где номера выдаёт своя функция. В самой игре номера настоящие, там код работает без подмены. На той же копии Claude сравнил хэштаблицу с прежними массивами: урон и число удалённых думми и эффектов совпали.
-
-!!Замечание проверки не приговор.!! В этой работе одно из них, про утечку юнита в цикле, оказалось ложным, и потом его исправили в самом WarRaft. Просите нейронку объяснять, почему она с проверкой согласна, а не молча подгонять код.
 
 ---
 
@@ -273,6 +266,30 @@ endfunction
 
 **В самой игре не проверены** уровни 2–5, бросок по юниту, прерванный каст и каст другим игроком. Первые два прошли только на виртуальной машине. Требуйте от нейронки такой список: без него «всё работает» ничего не значит.
 
+### Игра с консолью
+
+{{WC3: Test Map}} открывает вместе с игрой терминал {{Warcraft III}}, и туда по ходу игры пишется её журнал. Самое полезное в нём это ошибки скрипта. Обычная 1.26a о них молчит: функция обрывается на середине, и способность просто «иногда не работает».
+
+Для проверки Claude положил в копию проекта файл с делением на ноль:
+
+[файл: console.jpg] - Test Map: внизу консоль игры с ошибкой скрипта
+
+```
+WARN jass: a thread ended: Fault(DivisionByZero { function: "Broken__Fail", line: 5 })
+```
+
+Видно, что случилось, в какой функции и на какой строке. Так же консоль скажет о переменной, которую прочитали раньше, чем задали. Что именно будет в сообщении, зависит от сборки:
+
+Настройка | Функция | Строка
+---
+{{script=jvm}} | {{Broken__Fail}} | вашего файла
+{{script=j}} | {{Broken__Fail}} | {{war3map.j}}
+{{script=j}} и {{uglify=1}} | {{af}} | {{war3map.j}}
+
+Поэтому для поиска ошибок удобна первая, а {{uglify=1}} лучше оставить для готовой карты. В карте с «Огненным взрывом» после броска в огров ошибок скрипта в консоли нет.
+
+Консоль и {{jass_state}} дополняют друг друга: {{jass_state}} за секунды прогоняет много вариантов без игры, консоль показывает, что происходит в настоящей. Текст {{BJDebugMsg}} в неё не попадает, он виден только на экране игры. Закрыли терминал, закрылась и игра.
+
 ---
 
 # 9. Скрипт для проверки
@@ -282,8 +299,8 @@ endfunction
 > Сделай полноценный скрипт Test.j, в котором по истечению нулевого таймера выбери героя для игрока, изучи ему это заклинание и помести на него камеру.
 
 ```
-function main takes nothing returns nothing
-    call TimerStart(CreateTimer(), 0.0, false, function Test_Start)
+function main
+    TimerStart(CreateTimer(), 0.0, false, function Start)
 endfunction
 ```
 
@@ -309,22 +326,859 @@ endfunction
 
 # 11. Что решал автор
 
-От первого запроса до готовой карты прошло около получаса, на хэштаблицу код переведён позже. Код писал Claude, а решения, без которых вышло бы хуже, принимал автор:
+От первого запроса до готовой карты прошло около получаса, читаемым код стал позже. Код писал Claude, а решения, без которых вышло бы хуже, принимал автор:
 
-- **Границы.** Карту в папку не раскладывать, код держать отдельно, JASS только чистый.
-- **Остановить лишнее.** Не писать свой клиент для MCP, не усложнять инициализацию, взять хэштаблицу вместо массивов.
+- **Границы.** Карту в папку не раскладывать, код держать отдельно.
+- **Остановить лишнее.** Не писать свой клиент для MCP, не усложнять инициализацию.
+- **Читаемость.** Хэштаблица вместо массивов, {{scope}} вместо префиксов. Проверка кода замечаний не находила, а читать его было тяжело: это видит только человек.
 - **Проверка.** «Проверь в игре» отдельным требованием.
 
-Заодно автор проверял на этой карте сам WarRaft и просил Claude записывать всё, что мешало. Вышло 17 замечаний, все исправлены в версии 0.0.57, поэтому шаги выше короче, чем были в тот раз. Список лежит [в README проекта](https://github.com/WarRaft/wc3-articles/blob/main/FireExplosion/README.md#критика-mcp).
+Заодно автор проверял на этой карте сам WarRaft. Всё, что мешало нейронке, уже исправлено, поэтому шаги выше короче, чем были в тот раз.
 
 ### Коротко, если повторяете
 
 1. Дайте нейронке инструменты, а не только текст кода.
 2. Сначала пусть прочитает и перечислит проблемы, потом чинит.
 3. Скажите, чего делать нельзя.
-4. Включите {{// @jass.strict=1}}, если нужен чистый JASS.
+4. Прочитайте код сами. Если он не читается, просите переделать, даже когда он работает.
 5. Проверка кода, сборка, игра. Именно в таком порядке и каждый раз.
 6. Спросите, что осталось непроверенным.
+
+---
+
+# 12. Что пишете вы и что уходит в карту
+
+Код выше удобно читать, но игре нужен другой. Стандартная 1.26a не знает {{scope}} и {{private}}, требует {{call}} и {{set}}, а локальные ссылки на объекты в ней надо обнулять, иначе они утекают. Эту разницу берёт на себя [WarRaft](https://xgm.guru/p/100/warraft).
+
+Вот одна и та же функция. Так она написана:
+
+```
+private function CreateDummy takes integer id, real x, real y returns unit
+    unit dummy = CreateUnit(Player(14), id, x, y, 0.0)
+    SetUnitPathing(dummy, false)
+    MoveDummy(dummy, x, y, 0.0)
+    return dummy
+endfunction
+```
+
+А так ушла в карту:
+
+```
+function G takes integer av, real at, real au returns unit
+    local unit as = CreateUnit(Player(14), av, at, au, 0.0)
+    call SetUnitPathing(as, false)
+    call F(as, at, au, 0.0)
+    set E = as
+    set as = null
+    return E
+endfunction
+```
+
+Появились {{call}} и {{local}}, исчезли длинные имена. Главное в конце: функция возвращает локальную переменную, поэтому обнулить её просто так нельзя. Сборка переложила её в глобальную {{E}}, обнулила и вернула. Руками это место обычно забывают.
+
+То же в функции с ранним выходом. В исходнике про обнуление ни слова:
+
+```
+private function OnCast
+    unit caster = GetTriggerUnit()
+    unit target = GetSpellTargetUnit()
+    real x = GetUnitX(caster)
+    real y = GetUnitY(caster)
+    real dx = GetSpellTargetX() - x
+    real dy = GetSpellTargetY() - y
+    if GetSpellAbilityId() != ABILITY then
+        return
+    endif
+    if target != null then
+        dx = GetUnitX(target) - x
+        dy = GetUnitY(target) - y
+    endif
+    Launch(caster, GetUnitAbilityLevel(caster, ABILITY), GetHeroInt(caster, true), x, y, Atan2(dy, dx), RMinBJ(SquareRoot(dx * dx + dy * dy), BALL_RANGE), BALL_SPEED, function OnBallTick)
+endfunction
+```
+
+В карте обнуление стоит перед каждым выходом:
+
+```
+function am takes nothing returns nothing
+    local unit as = GetTriggerUnit()
+    local unit at = GetSpellTargetUnit()
+    local real au = GetUnitX(as)
+    local real av = GetUnitY(as)
+    local real aw = GetSpellTargetX() - au
+    local real ax = GetSpellTargetY() - av
+    if GetSpellAbilityId() != v then
+        set as = null
+        set at = null
+        return
+    endif
+    if at != null then
+        set aw = GetUnitX(at) - au
+        set ax = GetUnitY(at) - av
+    endif
+    call H(as, GetUnitAbilityLevel(as, v), GetHeroInt(as, true), au, av, Atan2(ax, aw), RMinBJ(SquareRoot(aw * aw + ax * ax), P), Q, function al)
+    set as = null
+    set at = null
+endfunction
+```
+
+### Чистка по правилу, а не по памяти
+
+Человек забывает обнулить переменную, нейронка тоже, причём каждый раз в новом месте. Сборка не забывает и не гадает: она проходит каждую функцию и каждый выход из неё по одному правилу. Один и тот же код всегда даёт один и тот же скрипт: Claude собрал карту дважды и сравнил, скрипты совпали до байта.
+
+Границы у этого тоже есть. Сборка чистит ссылки в локальных переменных. Забытый таймер, группу или эффект она за вас не удалит, для этого в коде есть {{Finish}}.
+
+### Сборка под платформу
+
+Тот же исходник собирается под разные цели, меняется одна строка в {{wc3.bni}}:
+
+Строка | Что получится
+---
+{{script=j}} | {{war3map.j}} для обычной 1.26a, так собрана эта карта
+{{script=lua}} | {{war3map.lua}} для версий с Lua
+{{script=as}} | {{war3map.as}}, AngelScript для UjAPI
+{{script=jvm}} | {{war3map.jvm}} для wc3-run с собственной виртуальной машиной
+
+В игре проверен только первый вариант. Lua и jvm для этой карты собраны без ошибок, но не запускались.
+
+{{uglify=1}} сокращает имена: скрипт карты стал 13 КБ вместо 18.
+
+!!Отсюда и смысл всей затеи.!! WarRaft занимается детерминированной чисткой утечек и сборкой под платформу. А снаружи код может удобно писать кто угодно, хоть нейросеть, хоть человек: спорить приходится о том, понятен ли он, а не о том, где забыли {{null}}.
+
+### Код целиком
+
+((кат Код способности, src/Fireball.j
+```
+// ============================================================
+// Огненный взрыв (A000)
+//
+// Герой пускает шар по дуге. Шар ранит и поджигает врагов на пути,
+// в конце взрывается и разбрасывает осколки. Осколок ранит и
+// поджигает там, где упал.
+//
+// У каждого снаряда, горения и взрыва свой таймер. Его данные лежат
+// в table: строка это номер таймера, столбец одно из полей ниже.
+// ============================================================
+scope Fireball
+
+private constant integer ABILITY = 'A000'
+private constant integer MISSILE = 'n000'    // думми шара и осколка
+private constant integer EXPLOSION = 'n001'  // думми взрыва
+
+private constant real PERIOD = 0.03
+
+private constant real BALL_RANGE = 1000.0
+private constant real BALL_SPEED = 900.0
+private constant real BALL_HEIGHT = 100.0
+private constant real BALL_AOE = 200.0
+
+private constant integer SHARD_COUNT = 8
+private constant real SHARD_RANGE = 300.0
+private constant real SHARD_SPEED = 600.0
+private constant real SHARD_HEIGHT = 200.0
+private constant real SHARD_AOE = 100.0
+
+private constant string BURN_MODEL = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeDamageTarget.mdl"
+private constant string FIRE_MODEL = "Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl"
+private constant string INCINERATE_MODEL = "Abilities\\Spells\\Other\\Incinerate\\IncinerateBuff.mdl"
+
+private hashtable table = InitHashtable()
+private group nearby = CreateGroup()
+
+// Поля снаряда
+private constant integer CASTER = 0
+private constant integer DUMMY = 1
+private constant integer LEVEL = 2
+private constant integer INTEL = 3
+private constant integer START_X = 4
+private constant integer START_Y = 5
+private constant integer ANGLE = 6
+private constant integer DISTANCE = 7
+private constant integer FLIGHT_TIME = 8
+private constant integer ELAPSED = 9
+
+// Поля горения, ещё CASTER
+private constant integer TARGET = 10
+private constant integer FLAME = 11
+private constant integer DAMAGE = 12
+private constant integer SECONDS_LEFT = 13
+
+// Поле цели: таймер её горения
+private constant integer BURN = 14
+
+// ------------------------------------------------------------
+// Числа способности
+// ------------------------------------------------------------
+private function BallDamage takes integer level, integer intel returns real
+    return 100.0 + 50.0 * (level - 1) + intel * level
+endfunction
+
+private function ShardDamage takes integer level, integer intel returns real
+    return I2R(intel * level)
+endfunction
+
+private function BurnDamage takes integer intel returns real
+    return intel / 2.0
+endfunction
+
+private function BurnSeconds takes integer level returns integer
+    if level == 2 then
+        return 7
+    elseif level == 3 then
+        return 9
+    elseif level == 4 then
+        return 12
+    elseif level == 5 then
+        return 14
+    endif
+    return 5
+endfunction
+
+// ------------------------------------------------------------
+// Общее
+// ------------------------------------------------------------
+private function IsVictim takes unit caster, unit u returns boolean
+    return UnitAlive(u) and IsUnitEnemy(u, GetOwningPlayer(caster)) and GetUnitTypeId(u) != MISSILE and GetUnitTypeId(u) != EXPLOSION
+endfunction
+
+private function Hurt takes unit caster, unit target, real damage
+    UnitDamageTarget(caster, target, damage, true, false, ATTACK_TYPE_MAGIC, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+endfunction
+
+private function MoveDummy takes unit dummy, real x, real y, real height
+    SetUnitX(dummy, x)
+    SetUnitY(dummy, y)
+    SetUnitFlyHeight(dummy, height, 0.0)
+endfunction
+
+private function CreateDummy takes integer id, real x, real y returns unit
+    unit dummy = CreateUnit(Player(14), id, x, y, 0.0)
+    SetUnitPathing(dummy, false)
+    MoveDummy(dummy, x, y, 0.0)
+    return dummy
+endfunction
+
+// Дело сделано: строка таймера стёрта, сам он удалён.
+private function Finish takes timer t
+    FlushChildHashtable(table, GetHandleId(t))
+    PauseTimer(t)
+    DestroyTimer(t)
+endfunction
+
+// ------------------------------------------------------------
+// Взрыв
+// ------------------------------------------------------------
+private function OnExplosionEnd
+    timer t = GetExpiredTimer()
+    RemoveUnit(LoadUnitHandle(table, GetHandleId(t), DUMMY))
+    Finish(t)
+endfunction
+
+private function OnEffectEnd
+    timer t = GetExpiredTimer()
+    DestroyEffect(LoadEffectHandle(table, GetHandleId(t), FLAME))
+    Finish(t)
+endfunction
+
+private function ShowEffect takes string model, real x, real y
+    timer t = CreateTimer()
+    SaveEffectHandle(table, GetHandleId(t), FLAME, AddSpecialEffect(model, x, y))
+    TimerStart(t, 2.0, false, function OnEffectEnd)
+endfunction
+
+private function Explode takes real x, real y, real scale, real seconds
+    timer t = CreateTimer()
+    unit dummy = CreateDummy(EXPLOSION, x, y)
+    SetUnitScale(dummy, scale, scale, scale)
+    SaveUnitHandle(table, GetHandleId(t), DUMMY, dummy)
+    TimerStart(t, seconds, false, function OnExplosionEnd)
+    ShowEffect(FIRE_MODEL, x, y)
+    ShowEffect(BURN_MODEL, x, y)
+    ShowEffect(INCINERATE_MODEL, x, y)
+endfunction
+
+// ------------------------------------------------------------
+// Горение: на цели одно, новое продлевает старое
+// ------------------------------------------------------------
+private function OnBurnTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit target = LoadUnitHandle(table, id, TARGET)
+    integer left = LoadInteger(table, id, SECONDS_LEFT) - 1
+    SaveInteger(table, id, SECONDS_LEFT, left)
+    if UnitAlive(target) then
+        Hurt(LoadUnitHandle(table, id, CASTER), target, LoadReal(table, id, DAMAGE))
+    endif
+    if left == 0 or not UnitAlive(target) then
+        DestroyEffect(LoadEffectHandle(table, id, FLAME))
+        RemoveSavedHandle(table, GetHandleId(target), BURN)
+        Finish(t)
+    endif
+endfunction
+
+private function Ignite takes unit caster, unit target, integer level, integer intel
+    timer t = LoadTimerHandle(table, GetHandleId(target), BURN)
+    if not UnitAlive(target) then
+        return
+    endif
+    // Таймер горящей цели не перезапускается: иначе частые попадания
+    // отодвигали бы следующий урон.
+    if t == null then
+        t = CreateTimer()
+        SaveTimerHandle(table, GetHandleId(target), BURN, t)
+        SaveUnitHandle(table, GetHandleId(t), TARGET, target)
+        SaveEffectHandle(table, GetHandleId(t), FLAME, AddSpecialEffectTarget(BURN_MODEL, target, "origin"))
+        TimerStart(t, 1.0, true, function OnBurnTick)
+    endif
+    SaveUnitHandle(table, GetHandleId(t), CASTER, caster)
+    SaveReal(table, GetHandleId(t), DAMAGE, BurnDamage(intel))
+    SaveInteger(table, GetHandleId(t), SECONDS_LEFT, BurnSeconds(level))
+endfunction
+
+// ------------------------------------------------------------
+// Снаряд: общее у шара и осколка
+// ------------------------------------------------------------
+private function Launch takes unit caster, integer level, integer intel, real x, real y, real angle, real distance, real speed, code onTick
+    timer t = CreateTimer()
+    integer id = GetHandleId(t)
+    SaveUnitHandle(table, id, CASTER, caster)
+    SaveUnitHandle(table, id, DUMMY, CreateDummy(MISSILE, x, y))
+    SaveInteger(table, id, LEVEL, level)
+    SaveInteger(table, id, INTEL, intel)
+    SaveReal(table, id, START_X, x)
+    SaveReal(table, id, START_Y, y)
+    SaveReal(table, id, ANGLE, angle)
+    SaveReal(table, id, DISTANCE, distance)
+    // Не меньше шага: цель может быть под ногами героя.
+    SaveReal(table, id, FLIGHT_TIME, RMaxBJ(distance / speed, PERIOD))
+    TimerStart(t, PERIOD, true, onTick)
+endfunction
+
+// Шаг по дуге; true: долетел.
+private function Fly takes integer id, real height returns boolean
+    real elapsed = LoadReal(table, id, ELAPSED) + PERIOD
+    real progress = RMinBJ(elapsed / LoadReal(table, id, FLIGHT_TIME), 1.0)
+    real path = LoadReal(table, id, DISTANCE) * progress
+    real angle = LoadReal(table, id, ANGLE)
+    real x = LoadReal(table, id, START_X) + path * Cos(angle)
+    real y = LoadReal(table, id, START_Y) + path * Sin(angle)
+    SaveReal(table, id, ELAPSED, elapsed)
+    MoveDummy(LoadUnitHandle(table, id, DUMMY), x, y, height * 4.0 * progress * (1.0 - progress))
+    return progress == 1.0
+endfunction
+
+// Ранит и поджигает врагов вокруг. Кого задел, записано в строке
+// снаряда под номером юнита: второй раз он его не тронет.
+private function Scorch takes integer id, real radius, real damage
+    unit caster = LoadUnitHandle(table, id, CASTER)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    unit u
+    GroupEnumUnitsInRange(nearby, GetUnitX(dummy), GetUnitY(dummy), radius, null)
+    loop
+        u = FirstOfGroup(nearby)
+        exitwhen u == null
+        GroupRemoveUnit(nearby, u)
+        if IsVictim(caster, u) and not LoadBoolean(table, id, GetHandleId(u)) then
+            SaveBoolean(table, id, GetHandleId(u), true)
+            Hurt(caster, u, damage)
+            Ignite(caster, u, LoadInteger(table, id, LEVEL), LoadInteger(table, id, INTEL))
+        endif
+    endloop
+endfunction
+
+// ------------------------------------------------------------
+// Осколок
+// ------------------------------------------------------------
+private function OnShardTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    if Fly(id, SHARD_HEIGHT) then
+        Explode(GetUnitX(dummy), GetUnitY(dummy), 1.0, 1.5)
+        Scorch(id, SHARD_AOE, ShardDamage(LoadInteger(table, id, LEVEL), LoadInteger(table, id, INTEL)))
+        RemoveUnit(dummy)
+        Finish(t)
+    endif
+endfunction
+
+// ------------------------------------------------------------
+// Шар
+// ------------------------------------------------------------
+private function OnBallTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit caster = LoadUnitHandle(table, id, CASTER)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    integer level = LoadInteger(table, id, LEVEL)
+    integer intel = LoadInteger(table, id, INTEL)
+    boolean landed = Fly(id, BALL_HEIGHT)
+    real x = GetUnitX(dummy)
+    real y = GetUnitY(dummy)
+    real angle
+    integer i = 0
+    Scorch(id, BALL_AOE, BallDamage(level, intel))
+    if landed then
+        Explode(x, y, 1.8, 2.0)
+        loop
+            exitwhen i == SHARD_COUNT
+            angle = LoadReal(table, id, ANGLE) + 2.0 * bj_PI / SHARD_COUNT * i + GetRandomReal(-0.2, 0.2)
+            Launch(caster, level, intel, x, y, angle, SHARD_RANGE * GetRandomReal(0.7, 1.0), SHARD_SPEED, function OnShardTick)
+            i = i + 1
+        endloop
+        RemoveUnit(dummy)
+        Finish(t)
+    endif
+endfunction
+
+// ------------------------------------------------------------
+// Каст
+// ------------------------------------------------------------
+private function OnCast
+    unit caster = GetTriggerUnit()
+    unit target = GetSpellTargetUnit()
+    real x = GetUnitX(caster)
+    real y = GetUnitY(caster)
+    real dx = GetSpellTargetX() - x
+    real dy = GetSpellTargetY() - y
+    if GetSpellAbilityId() != ABILITY then
+        return
+    endif
+    if target != null then
+        dx = GetUnitX(target) - x
+        dy = GetUnitY(target) - y
+    endif
+    Launch(caster, GetUnitAbilityLevel(caster, ABILITY), GetHeroInt(caster, true), x, y, Atan2(dy, dx), RMinBJ(SquareRoot(dx * dx + dy * dy), BALL_RANGE), BALL_SPEED, function OnBallTick)
+endfunction
+
+// Сборка сама вольёт это в main карты.
+function main
+    trigger t = CreateTrigger()
+    TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+    TriggerAddAction(t, function OnCast)
+endfunction
+
+endscope
+```
+))
+
+((кат Скрипт готовой карты, war3map.j из build/FireExplotion.w3x
+```
+native UnitAlive takes unit id returns boolean
+globals
+    hashtable aq = null
+    constant integer v = 'A000'
+    constant integer w = 'n000'
+    constant integer x = 'n001'
+    constant real m = 0.03
+    constant real P = 1000.0
+    constant real Q = 900.0
+    constant real R = 100.0
+    constant real S = 200.0
+    constant integer f = 8
+    constant real n = 300.0
+    constant real o = 600.0
+    constant real T = 200.0
+    constant real y = 100.0
+    constant string p = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeDamageTarget.mdl"
+    constant string U = "Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl"
+    constant string V = "Abilities\\Spells\\Other\\Incinerate\\IncinerateBuff.mdl"
+    hashtable a = InitHashtable()
+    group i = CreateGroup()
+    constant integer g = 0
+    constant integer c = 1
+    constant integer d = 2
+    constant integer e = 3
+    constant integer z = 4
+    constant integer A = 5
+    constant integer j = 6
+    constant integer B = 7
+    constant integer C = 8
+    constant integer D = 9
+    constant integer q = 10
+    constant integer h = 11
+    constant integer r = 12
+    constant integer s = 13
+    constant integer k = 14
+    constant integer b = 'A000'
+    constant real W = 12.0
+    unit E
+endglobals
+
+function X takes nothing returns nothing
+    call SetPlayerStartLocation(Player(0), 0)
+    call SetPlayerColor(Player(0), ConvertPlayerColor(0))
+    call SetPlayerRacePreference(Player(0), RACE_PREF_HUMAN)
+    call SetPlayerRaceSelectable(Player(0), true)
+    call SetPlayerController(Player(0), MAP_CONTROL_USER)
+endfunction
+
+function ar takes nothing returns nothing
+    call SetPlayerTeam(Player(0), 0)
+endfunction
+
+function Y takes nothing returns nothing
+    local player as = Player(0)
+    local unit at
+    local integer au
+    local trigger av
+    local real aw
+    set at = CreateUnit(as, 'Hamg', -210.7, -140.0, 194.662)
+    set at = CreateUnit(as, 'Hamg', -316.5, -455.8, 194.662)
+    set as = null
+    set at = null
+endfunction
+
+function Z takes nothing returns nothing
+    local player as = Player(PLAYER_NEUTRAL_AGGRESSIVE)
+    local unit at
+    local integer au
+    local trigger av
+    local real aw
+    set at = CreateUnit(as, 'nmcf', 740.9, 425.4, 358.726)
+    set at = CreateUnit(as, 'nmcf', 779.8, 341.0, 174.941)
+    set at = CreateUnit(as, 'nogm', -502.5, 650.5, 113.525)
+    set at = CreateUnit(as, 'nogm', -308.9, 671.9, 119.908)
+    set as = null
+    set at = null
+endfunction
+
+function aa takes nothing returns nothing
+endfunction
+
+function ab takes nothing returns nothing
+    call Y()
+endfunction
+
+function ac takes nothing returns nothing
+    call aa()
+    call Z()
+    call ab()
+endfunction
+
+function ad takes nothing returns nothing
+endfunction
+
+function ae takes nothing returns nothing
+endfunction
+
+function F takes unit as, real at, real au, real av returns nothing
+    call SetUnitX(as, at)
+    call SetUnitY(as, au)
+    call SetUnitFlyHeight(as, av, 0.0)
+endfunction
+
+function G takes integer av, real at, real au returns unit
+    local unit as = CreateUnit(Player(14), av, at, au, 0.0)
+    call SetUnitPathing(as, false)
+    call F(as, at, au, 0.0)
+    set E = as
+    set as = null
+    return E
+endfunction
+
+function H takes unit ax, integer ay, integer az, real au, real av, real aA, real aw, real aB, code aC returns nothing
+    local timer at = CreateTimer()
+    local integer as = GetHandleId(at)
+    call SaveUnitHandle(a, as, g, ax)
+    call SaveUnitHandle(a, as, c, G(w, au, av))
+    call SaveInteger(a, as, d, ay)
+    call SaveInteger(a, as, e, az)
+    call SaveReal(a, as, z, au)
+    call SaveReal(a, as, A, av)
+    call SaveReal(a, as, j, aA)
+    call SaveReal(a, as, B, aw)
+    call SaveReal(a, as, C, RMaxBJ(aw / aB, m))
+    call TimerStart(at, m, true, aC)
+    set at = null
+endfunction
+
+function I takes unit as, unit at, real au returns nothing
+    call UnitDamageTarget(as, at, au, true, false, ATTACK_TYPE_MAGIC, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+endfunction
+
+function l takes timer as returns nothing
+    call FlushChildHashtable(a, GetHandleId(as))
+    call PauseTimer(as)
+    call DestroyTimer(as)
+endfunction
+
+function J takes nothing returns nothing
+    local timer au = GetExpiredTimer()
+    local integer as = GetHandleId(au)
+    local unit at = LoadUnitHandle(a, as, q)
+    local integer av = LoadInteger(a, as, s) - 1
+    call SaveInteger(a, as, s, av)
+    if UnitAlive(at) then
+        call I(LoadUnitHandle(a, as, g), at, LoadReal(a, as, r))
+    endif
+    if av == 0 or not UnitAlive(at) then
+        call DestroyEffect(LoadEffectHandle(a, as, h))
+        call RemoveSavedHandle(a, GetHandleId(at), k)
+        call l(au)
+    endif
+    set au = null
+    set at = null
+endfunction
+
+function af takes integer as returns real
+    return as / 2.0
+endfunction
+
+function ag takes integer as returns integer
+    if as == 2 then
+        return 7
+    elseif as == 3 then
+        return 9
+    elseif as == 4 then
+        return 12
+    elseif as == 5 then
+        return 14
+    endif
+    return 5
+endfunction
+
+function ah takes unit au, unit at, integer av, integer aw returns nothing
+    local timer as = LoadTimerHandle(a, GetHandleId(at), k)
+    if not UnitAlive(at) then
+        set as = null
+        return
+    endif
+    if as == null then
+        set as = CreateTimer()
+        call SaveTimerHandle(a, GetHandleId(at), k, as)
+        call SaveUnitHandle(a, GetHandleId(as), q, at)
+        call SaveEffectHandle(a, GetHandleId(as), h, AddSpecialEffectTarget(p, at, "origin"))
+        call TimerStart(as, 1.0, true, function J)
+    endif
+    call SaveUnitHandle(a, GetHandleId(as), g, au)
+    call SaveReal(a, GetHandleId(as), r, af(aw))
+    call SaveInteger(a, GetHandleId(as), s, ag(av))
+    set as = null
+endfunction
+
+function K takes unit at, unit as returns boolean
+    return UnitAlive(as) and IsUnitEnemy(as, GetOwningPlayer(at)) and GetUnitTypeId(as) != w and GetUnitTypeId(as) != x
+endfunction
+
+function L takes integer at, real ax, real aw returns nothing
+    local unit au = LoadUnitHandle(a, at, g)
+    local unit av = LoadUnitHandle(a, at, c)
+    local unit as
+    call GroupEnumUnitsInRange(i, GetUnitX(av), GetUnitY(av), ax, null)
+    loop
+        set as = FirstOfGroup(i)
+        exitwhen as == null
+        call GroupRemoveUnit(i, as)
+        if K(au, as) and not LoadBoolean(a, at, GetHandleId(as)) then
+            call SaveBoolean(a, at, GetHandleId(as), true)
+            call I(au, as, aw)
+            call ah(au, as, LoadInteger(a, at, d), LoadInteger(a, at, e))
+        endif
+    endloop
+    set au = null
+    set av = null
+    set as = null
+endfunction
+
+function ai takes nothing returns nothing
+    local timer as = GetExpiredTimer()
+    call DestroyEffect(LoadEffectHandle(a, GetHandleId(as), h))
+    call l(as)
+    set as = null
+endfunction
+
+function t takes string at, real au, real av returns nothing
+    local timer as = CreateTimer()
+    call SaveEffectHandle(a, GetHandleId(as), h, AddSpecialEffect(at, au, av))
+    call TimerStart(as, 2.0, false, function ai)
+    set as = null
+endfunction
+
+function aj takes nothing returns nothing
+    local timer as = GetExpiredTimer()
+    call RemoveUnit(LoadUnitHandle(a, GetHandleId(as), c))
+    call l(as)
+    set as = null
+endfunction
+
+function M takes real as, real at, real aw, real ax returns nothing
+    local timer au = CreateTimer()
+    local unit av = G(x, as, at)
+    call SetUnitScale(av, aw, aw, aw)
+    call SaveUnitHandle(a, GetHandleId(au), c, av)
+    call TimerStart(au, ax, false, function aj)
+    call t(U, as, at)
+    call t(p, as, at)
+    call t(V, as, at)
+    set au = null
+    set av = null
+endfunction
+
+function N takes integer as, real az returns boolean
+    local real au = LoadReal(a, as, D) + m
+    local real at = RMinBJ(au / LoadReal(a, as, C), 1.0)
+    local real av = LoadReal(a, as, B) * at
+    local real aw = LoadReal(a, as, j)
+    local real ax = LoadReal(a, as, z) + av * Cos(aw)
+    local real ay = LoadReal(a, as, A) + av * Sin(aw)
+    call SaveReal(a, as, D, au)
+    call F(LoadUnitHandle(a, as, c), ax, ay, az * 4.0 * at * (1.0 - at))
+    return at == 1.0
+endfunction
+
+function ak takes integer as, integer at returns real
+    return 100.0 + 50.0 * (as - 1) + at * as
+endfunction
+
+function O takes integer as, integer at returns real
+    return I2R(at * as)
+endfunction
+
+function u takes nothing returns nothing
+    local timer au = GetExpiredTimer()
+    local integer as = GetHandleId(au)
+    local unit at = LoadUnitHandle(a, as, c)
+    if N(as, T) then
+        call M(GetUnitX(at), GetUnitY(at), 1.0, 1.5)
+        call L(as, y, O(LoadInteger(a, as, d), LoadInteger(a, as, e)))
+        call RemoveUnit(at)
+        call l(au)
+    endif
+    set au = null
+    set at = null
+endfunction
+
+function al takes nothing returns nothing
+    local timer ax = GetExpiredTimer()
+    local integer at = GetHandleId(ax)
+    local unit ay = LoadUnitHandle(a, at, g)
+    local unit au = LoadUnitHandle(a, at, c)
+    local integer az = LoadInteger(a, at, d)
+    local integer aA = LoadInteger(a, at, e)
+    local boolean aC = N(at, R)
+    local real av = GetUnitX(au)
+    local real aw = GetUnitY(au)
+    local real aB
+    local integer as = 0
+    call L(at, S, ak(az, aA))
+    if aC then
+        call M(av, aw, 1.8, 2.0)
+        loop
+            exitwhen as == f
+            set aB = LoadReal(a, at, j) + 2.0 * bj_PI / f * as + GetRandomReal(-0.2, 0.2)
+            call H(ay, az, aA, av, aw, aB, n * GetRandomReal(0.7, 1.0), o, function u)
+            set as = as + 1
+        endloop
+        call RemoveUnit(au)
+        call l(ax)
+    endif
+    set ax = null
+    set ay = null
+    set au = null
+endfunction
+
+function am takes nothing returns nothing
+    local unit as = GetTriggerUnit()
+    local unit at = GetSpellTargetUnit()
+    local real au = GetUnitX(as)
+    local real av = GetUnitY(as)
+    local real aw = GetSpellTargetX() - au
+    local real ax = GetSpellTargetY() - av
+    if GetSpellAbilityId() != v then
+        set as = null
+        set at = null
+        return
+    endif
+    if at != null then
+        set aw = GetUnitX(at) - au
+        set ax = GetUnitY(at) - av
+    endif
+    call H(as, GetUnitAbilityLevel(as, v), GetHeroInt(as, true), au, av, Atan2(ax, aw), RMinBJ(SquareRoot(aw * aw + ax * ax), P), Q, function al)
+    set as = null
+    set at = null
+endfunction
+
+function an takes player au returns unit
+    local group at = CreateGroup()
+    local unit as
+    set bj_lastCreatedUnit = null
+    call GroupEnumUnitsOfPlayer(at, au, null)
+    loop
+        set as = FirstOfGroup(at)
+        exitwhen as == null or bj_lastCreatedUnit != null
+        call GroupRemoveUnit(at, as)
+        if IsUnitType(as, UNIT_TYPE_HERO) and GetWidgetLife(as) > 0.405 then
+            if GetUnitAbilityLevel(as, b) == 0 then
+                call SelectHeroSkill(as, b)
+            endif
+            if GetUnitAbilityLevel(as, b) > 0 then
+                set bj_lastCreatedUnit = as
+            endif
+        endif
+    endloop
+    call DestroyGroup(at)
+    set at = null
+    set as = null
+    return bj_lastCreatedUnit
+endfunction
+
+function ao takes player at returns nothing
+    local unit as = an(at)
+    if as != null and GetLocalPlayer() == at then
+        call ClearSelection()
+        call SelectUnit(as, true)
+        call SetCameraPosition(GetUnitX(as), GetUnitY(as))
+    endif
+    set as = null
+endfunction
+
+function ap takes nothing returns nothing
+    local integer as = 0
+    call DestroyTimer(GetExpiredTimer())
+    call SetFloatGameState(GAME_STATE_TIME_OF_DAY, W)
+    loop
+        exitwhen as >= bj_MAX_PLAYERS
+        if GetPlayerSlotState(Player(as)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(as)) == MAP_CONTROL_USER then
+            call ao(Player(as))
+        endif
+        set as = as + 1
+    endloop
+endfunction
+
+function config takes nothing returns nothing
+    call SetMapName("Еще одна карта")
+    call SetMapDescription("Описание отсутствует")
+    call SetPlayers(1)
+    call SetTeams(1)
+    call SetGamePlacement(MAP_PLACEMENT_USE_MAP_SETTINGS)
+    call DefineStartLocation(0, 2880.0, -448.0)
+    call X()
+    call SetPlayerSlotAvailable(Player(0), MAP_CONTROL_USER)
+    call InitGenericPlayerSlots()
+endfunction
+
+function main takes nothing returns nothing
+    local trigger as
+    call SetCameraBounds(-3328.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -3584.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM), 3328.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 3072.0 - GetCameraMargin(CAMERA_MARGIN_TOP), -3328.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 3072.0 - GetCameraMargin(CAMERA_MARGIN_TOP), 3328.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -3584.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+    call SetDayNightModels("Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl", "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")
+    call NewSoundEnvironment("Default")
+    call SetAmbientDaySound("LordaeronSummerDay")
+    call SetAmbientNightSound("LordaeronSummerNight")
+    call SetMapMusic("Music", true, 0)
+    call ac()
+    call InitBlizzard()
+    call ad()
+    set as = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(as, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+    call TriggerAddAction(as, function am)
+    call TimerStart(CreateTimer(), 0.0, false, function ap)
+    call ae()
+    set as = null
+endfunction
+```
+))
+
+В скрипте карты есть и то, чего нет в {{Fireball.j}}: юниты и настройки из самой карты и {{Test.j}}.
 
 ### Забрать себе
 

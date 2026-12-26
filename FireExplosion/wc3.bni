@@ -24,6 +24,7 @@ sources=src
 // Another [build] with a name= is another build: debug, release ...
 [build]
 out=build/FireExplotion.w3x
+uglify=1
 
 // Icons made from pictures (the image viewer's As Icon): their sources' folder,
 // never built into the map; BTN, DISBTN ... made when the map names them.

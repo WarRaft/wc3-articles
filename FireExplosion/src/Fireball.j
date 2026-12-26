@@ -1,375 +1,309 @@
-// @jass.strict=1
 // ============================================================
 // Огненный взрыв (A000)
 //
 // Герой пускает шар по дуге. Шар ранит и поджигает врагов на пути,
-// в конце полёта взрывается и разбрасывает осколки, каждый осколок
-// ранит и поджигает врагов там, где упал.
+// в конце взрывается и разбрасывает осколки. Осколок ранит и
+// поджигает там, где упал.
 //
-// У каждого снаряда, горения и отложенного удаления свой таймер.
-// Данные лежат в Fireball_table: строка это номер таймера
-// (GetHandleId), столбец одна из Fireball_KEY_... Дело сделано:
-// Fireball_Finish стирает строку и удаляет таймер.
+// У каждого снаряда, горения и взрыва свой таймер. Его данные лежат
+// в table: строка это номер таймера, столбец одно из полей ниже.
 // ============================================================
+scope Fireball
 
-globals
-    constant integer Fireball_ABILITY = 'A000'
-    constant integer Fireball_MISSILE = 'n000'    // думми шара и осколков
-    constant integer Fireball_EXPLOSION = 'n001'  // думми взрыва
+private constant integer ABILITY = 'A000'
+private constant integer MISSILE = 'n000'    // думми шара и осколка
+private constant integer EXPLOSION = 'n001'  // думми взрыва
 
-    constant real Fireball_PERIOD = 0.03
+private constant real PERIOD = 0.03
 
-    constant real Fireball_BALL_RANGE = 1000.0
-    constant real Fireball_BALL_SPEED = 900.0
-    constant real Fireball_BALL_AOE = 200.0
-    constant real Fireball_BALL_HEIGHT = 100.0
+private constant real BALL_RANGE = 1000.0
+private constant real BALL_SPEED = 900.0
+private constant real BALL_HEIGHT = 100.0
+private constant real BALL_AOE = 200.0
 
-    constant integer Fireball_SHARD_COUNT = 8
-    constant real Fireball_SHARD_RANGE = 300.0
-    constant real Fireball_SHARD_SPEED = 600.0
-    constant real Fireball_SHARD_AOE = 100.0
-    constant real Fireball_SHARD_HEIGHT = 200.0
-    constant real Fireball_SHARD_MIN_TIME = 0.1
+private constant integer SHARD_COUNT = 8
+private constant real SHARD_RANGE = 300.0
+private constant real SHARD_SPEED = 600.0
+private constant real SHARD_HEIGHT = 200.0
+private constant real SHARD_AOE = 100.0
 
-    constant real Fireball_BURN_TICK = 1.0
+private constant string BURN_MODEL = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeDamageTarget.mdl"
+private constant string FIRE_MODEL = "Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl"
+private constant string INCINERATE_MODEL = "Abilities\\Spells\\Other\\Incinerate\\IncinerateBuff.mdl"
 
-    constant real Fireball_EFFECT_TIME = 2.0
-    constant real Fireball_BALL_EXPLOSION_SCALE = 1.8
-    constant real Fireball_BALL_EXPLOSION_TIME = 2.0
-    constant real Fireball_SHARD_EXPLOSION_SCALE = 1.0
-    constant real Fireball_SHARD_EXPLOSION_TIME = 1.5
+private hashtable table = InitHashtable()
+private group nearby = CreateGroup()
 
-    constant string Fireball_BURN_MODEL = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeDamageTarget.mdl"
-    constant string Fireball_FIRE_MODEL = "Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl"
-    constant string Fireball_INCINERATE_MODEL = "Abilities\\Spells\\Other\\Incinerate\\IncinerateBuff.mdl"
+// Поля снаряда
+private constant integer CASTER = 0
+private constant integer DUMMY = 1
+private constant integer LEVEL = 2
+private constant integer INTEL = 3
+private constant integer START_X = 4
+private constant integer START_Y = 5
+private constant integer ANGLE = 6
+private constant integer DISTANCE = 7
+private constant integer FLIGHT_TIME = 8
+private constant integer ELAPSED = 9
 
-    hashtable Fireball_table = InitHashtable()
-    group Fireball_enumGroup = CreateGroup()
+// Поля горения, ещё CASTER
+private constant integer TARGET = 10
+private constant integer FLAME = 11
+private constant integer DAMAGE = 12
+private constant integer SECONDS_LEFT = 13
 
-    // Столбцы таблицы. В строке снаряда есть ещё столбцы с номерами
-    // юнитов, которых он уже задел: эти номера намного больше.
-    constant integer Fireball_KEY_CASTER = 0
-    constant integer Fireball_KEY_TARGET = 1
-    constant integer Fireball_KEY_DUMMY = 2
-    constant integer Fireball_KEY_EFFECT = 3
-    constant integer Fireball_KEY_X = 4
-    constant integer Fireball_KEY_Y = 5
-    constant integer Fireball_KEY_ANGLE = 6
-    constant integer Fireball_KEY_DISTANCE = 7
-    constant integer Fireball_KEY_FLIGHT_TIME = 8
-    constant integer Fireball_KEY_ELAPSED = 9
-    constant integer Fireball_KEY_DAMAGE = 10
-    constant integer Fireball_KEY_SHARD_DAMAGE = 11  // только у шара
-    constant integer Fireball_KEY_DPS = 12
-    constant integer Fireball_KEY_BURN_TIME = 13
-    constant integer Fireball_KEY_BURN = 14          // в строке цели: таймер её горения
-endglobals
+// Поле цели: таймер её горения
+private constant integer BURN = 14
 
 // ------------------------------------------------------------
-// Числа способности по уровням
+// Числа способности
 // ------------------------------------------------------------
-function Fireball_CollisionDamage takes integer level, integer intel returns real
+private function BallDamage takes integer level, integer intel returns real
     return 100.0 + 50.0 * (level - 1) + intel * level
 endfunction
 
-function Fireball_ShardDamage takes integer level, integer intel returns real
+private function ShardDamage takes integer level, integer intel returns real
     return I2R(intel * level)
 endfunction
 
-function Fireball_BurnDPS takes integer intel returns real
+private function BurnDamage takes integer intel returns real
     return intel / 2.0
 endfunction
 
-function Fireball_BurnDuration takes integer level returns real
+private function BurnSeconds takes integer level returns integer
     if level == 2 then
-        return 7.0
+        return 7
     elseif level == 3 then
-        return 9.0
+        return 9
     elseif level == 4 then
-        return 12.0
+        return 12
     elseif level == 5 then
-        return 14.0
+        return 14
     endif
-    return 5.0
+    return 5
 endfunction
 
 // ------------------------------------------------------------
 // Общее
 // ------------------------------------------------------------
-
-// Дуга полёта: 0 в начале и в конце, height посередине; t от 0 до 1.
-function Fireball_ArcZ takes real height, real t returns real
-    return height * 4.0 * t * (1.0 - t)
+private function IsVictim takes unit caster, unit u returns boolean
+    return UnitAlive(u) and IsUnitEnemy(u, GetOwningPlayer(caster)) and GetUnitTypeId(u) != MISSILE and GetUnitTypeId(u) != EXPLOSION
 endfunction
 
-function Fireball_IsAlive takes unit u returns boolean
-    return GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405
+private function Hurt takes unit caster, unit target, real damage
+    UnitDamageTarget(caster, target, damage, true, false, ATTACK_TYPE_MAGIC, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
 endfunction
 
-function Fireball_IsDummy takes unit u returns boolean
-    return GetUnitTypeId(u) == Fireball_MISSILE or GetUnitTypeId(u) == Fireball_EXPLOSION
+private function MoveDummy takes unit dummy, real x, real y, real height
+    SetUnitX(dummy, x)
+    SetUnitY(dummy, y)
+    SetUnitFlyHeight(dummy, height, 0.0)
 endfunction
 
-function Fireball_IsVictim takes unit caster, unit target returns boolean
-    return Fireball_IsAlive(target) and not Fireball_IsDummy(target) and IsUnitEnemy(target, GetOwningPlayer(caster))
+private function CreateDummy takes integer id, real x, real y returns unit
+    unit dummy = CreateUnit(Player(14), id, x, y, 0.0)
+    SetUnitPathing(dummy, false)
+    MoveDummy(dummy, x, y, 0.0)
+    return dummy
 endfunction
 
-function Fireball_DealDamage takes unit caster, unit target, real amount returns nothing
-    call UnitDamageTarget(caster, target, amount, true, false, ATTACK_TYPE_MAGIC, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-endfunction
-
-// Думми остаётся в bj_lastCreatedUnit: вернуть локальную, не потеряв
-// ссылку на неё, JASS не умеет.
-function Fireball_CreateDummy takes integer id, real x, real y returns unit
-    set bj_lastCreatedUnit = CreateUnit(Player(14), id, x, y, 0.0)
-    call SetUnitPathing(bj_lastCreatedUnit, false)
-    call SetUnitX(bj_lastCreatedUnit, x)
-    call SetUnitY(bj_lastCreatedUnit, y)
-    return bj_lastCreatedUnit
-endfunction
-
-function Fireball_MoveDummy takes unit u, real x, real y, real z returns nothing
-    call SetUnitX(u, x)
-    call SetUnitY(u, y)
-    call SetUnitFlyHeight(u, z, 0.0)
-endfunction
-
-// Таймер отработал: его строка стёрта, сам он удалён.
-function Fireball_Finish takes timer t returns nothing
-    call FlushChildHashtable(Fireball_table, GetHandleId(t))
-    call PauseTimer(t)
-    call DestroyTimer(t)
+// Дело сделано: строка таймера стёрта, сам он удалён.
+private function Finish takes timer t
+    FlushChildHashtable(table, GetHandleId(t))
+    PauseTimer(t)
+    DestroyTimer(t)
 endfunction
 
 // ------------------------------------------------------------
-// Отложенное удаление думми и эффектов
+// Взрыв
 // ------------------------------------------------------------
-function FireballRemoval_OnDummy takes nothing returns nothing
-    call RemoveUnit(LoadUnitHandle(Fireball_table, GetHandleId(GetExpiredTimer()), Fireball_KEY_DUMMY))
-    call Fireball_Finish(GetExpiredTimer())
+private function OnExplosionEnd
+    timer t = GetExpiredTimer()
+    RemoveUnit(LoadUnitHandle(table, GetHandleId(t), DUMMY))
+    Finish(t)
 endfunction
 
-function FireballRemoval_OnEffect takes nothing returns nothing
-    call DestroyEffect(LoadEffectHandle(Fireball_table, GetHandleId(GetExpiredTimer()), Fireball_KEY_EFFECT))
-    call Fireball_Finish(GetExpiredTimer())
+private function OnEffectEnd
+    timer t = GetExpiredTimer()
+    DestroyEffect(LoadEffectHandle(table, GetHandleId(t), FLAME))
+    Finish(t)
 endfunction
 
-function FireballRemoval_AddDummy takes unit dummy, real time returns nothing
-    local timer t = CreateTimer()
-    call SaveUnitHandle(Fireball_table, GetHandleId(t), Fireball_KEY_DUMMY, dummy)
-    call TimerStart(t, time, false, function FireballRemoval_OnDummy)
-    set t = null
+private function ShowEffect takes string model, real x, real y
+    timer t = CreateTimer()
+    SaveEffectHandle(table, GetHandleId(t), FLAME, AddSpecialEffect(model, x, y))
+    TimerStart(t, 2.0, false, function OnEffectEnd)
 endfunction
 
-function FireballRemoval_AddEffect takes effect fx, real time returns nothing
-    local timer t = CreateTimer()
-    call SaveEffectHandle(Fireball_table, GetHandleId(t), Fireball_KEY_EFFECT, fx)
-    call TimerStart(t, time, false, function FireballRemoval_OnEffect)
-    set t = null
-endfunction
-
-function Fireball_Explode takes real x, real y, real scale, real time returns nothing
-    call Fireball_CreateDummy(Fireball_EXPLOSION, x, y)
-    call SetUnitScale(bj_lastCreatedUnit, scale, scale, scale)
-    call FireballRemoval_AddDummy(bj_lastCreatedUnit, time)
-    call FireballRemoval_AddEffect(AddSpecialEffect(Fireball_FIRE_MODEL, x, y), Fireball_EFFECT_TIME)
-    call FireballRemoval_AddEffect(AddSpecialEffect(Fireball_BURN_MODEL, x, y), Fireball_EFFECT_TIME)
-    call FireballRemoval_AddEffect(AddSpecialEffect(Fireball_INCINERATE_MODEL, x, y), Fireball_EFFECT_TIME)
+private function Explode takes real x, real y, real scale, real seconds
+    timer t = CreateTimer()
+    unit dummy = CreateDummy(EXPLOSION, x, y)
+    SetUnitScale(dummy, scale, scale, scale)
+    SaveUnitHandle(table, GetHandleId(t), DUMMY, dummy)
+    TimerStart(t, seconds, false, function OnExplosionEnd)
+    ShowEffect(FIRE_MODEL, x, y)
+    ShowEffect(BURN_MODEL, x, y)
+    ShowEffect(INCINERATE_MODEL, x, y)
 endfunction
 
 // ------------------------------------------------------------
 // Горение: на цели одно, новое продлевает старое
 // ------------------------------------------------------------
-function FireballBurn_OnTick takes nothing returns nothing
-    local timer t = GetExpiredTimer()
-    local integer id = GetHandleId(t)
-    local unit target = LoadUnitHandle(Fireball_table, id, Fireball_KEY_TARGET)
-    local real left = LoadReal(Fireball_table, id, Fireball_KEY_BURN_TIME) - Fireball_BURN_TICK
-    call SaveReal(Fireball_table, id, Fireball_KEY_BURN_TIME, left)
-    if Fireball_IsAlive(target) then
-        call Fireball_DealDamage(LoadUnitHandle(Fireball_table, id, Fireball_KEY_CASTER), target, LoadReal(Fireball_table, id, Fireball_KEY_DPS) * Fireball_BURN_TICK)
+private function OnBurnTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit target = LoadUnitHandle(table, id, TARGET)
+    integer left = LoadInteger(table, id, SECONDS_LEFT) - 1
+    SaveInteger(table, id, SECONDS_LEFT, left)
+    if UnitAlive(target) then
+        Hurt(LoadUnitHandle(table, id, CASTER), target, LoadReal(table, id, DAMAGE))
     endif
-    if left <= 0.0 or not Fireball_IsAlive(target) then
-        call DestroyEffect(LoadEffectHandle(Fireball_table, id, Fireball_KEY_EFFECT))
-        call FlushChildHashtable(Fireball_table, GetHandleId(target))
-        call Fireball_Finish(t)
+    if left == 0 or not UnitAlive(target) then
+        DestroyEffect(LoadEffectHandle(table, id, FLAME))
+        RemoveSavedHandle(table, GetHandleId(target), BURN)
+        Finish(t)
     endif
-    set t = null
-    set target = null
 endfunction
 
-function FireballBurn_Apply takes unit caster, unit target, real dps, real duration returns nothing
-    local timer t
-    local integer id
-    if not Fireball_IsAlive(target) then
+private function Ignite takes unit caster, unit target, integer level, integer intel
+    timer t = LoadTimerHandle(table, GetHandleId(target), BURN)
+    if not UnitAlive(target) then
         return
-    endif
-    set t = LoadTimerHandle(Fireball_table, GetHandleId(target), Fireball_KEY_BURN)
-    if t == null then
-        set t = CreateTimer()
-        set id = GetHandleId(t)
-        call SaveTimerHandle(Fireball_table, GetHandleId(target), Fireball_KEY_BURN, t)
-        call SaveUnitHandle(Fireball_table, id, Fireball_KEY_TARGET, target)
-        call SaveEffectHandle(Fireball_table, id, Fireball_KEY_EFFECT, AddSpecialEffectTarget(Fireball_BURN_MODEL, target, "origin"))
-        call TimerStart(t, Fireball_BURN_TICK, true, function FireballBurn_OnTick)
     endif
     // Таймер горящей цели не перезапускается: иначе частые попадания
     // отодвигали бы следующий урон.
-    set id = GetHandleId(t)
-    call SaveUnitHandle(Fireball_table, id, Fireball_KEY_CASTER, caster)
-    call SaveReal(Fireball_table, id, Fireball_KEY_DPS, dps)
-    call SaveReal(Fireball_table, id, Fireball_KEY_BURN_TIME, duration)
-    set t = null
+    if t == null then
+        t = CreateTimer()
+        SaveTimerHandle(table, GetHandleId(target), BURN, t)
+        SaveUnitHandle(table, GetHandleId(t), TARGET, target)
+        SaveEffectHandle(table, GetHandleId(t), FLAME, AddSpecialEffectTarget(BURN_MODEL, target, "origin"))
+        TimerStart(t, 1.0, true, function OnBurnTick)
+    endif
+    SaveUnitHandle(table, GetHandleId(t), CASTER, caster)
+    SaveReal(table, GetHandleId(t), DAMAGE, BurnDamage(intel))
+    SaveInteger(table, GetHandleId(t), SECONDS_LEFT, BurnSeconds(level))
 endfunction
 
 // ------------------------------------------------------------
 // Снаряд: общее у шара и осколка
 // ------------------------------------------------------------
-
-// Возвращает номер строки снаряда; onTick двигает его.
-function FireballMissile_Launch takes unit caster, real x, real y, real angle, real distance, real flightTime, real damage, real dps, real burnTime, code onTick returns integer
-    local timer t = CreateTimer()
-    local integer id = GetHandleId(t)
-    call Fireball_CreateDummy(Fireball_MISSILE, x, y)
-    call SetUnitFlyHeight(bj_lastCreatedUnit, 0.0, 0.0)
-    call SaveUnitHandle(Fireball_table, id, Fireball_KEY_DUMMY, bj_lastCreatedUnit)
-    call SaveUnitHandle(Fireball_table, id, Fireball_KEY_CASTER, caster)
-    call SaveReal(Fireball_table, id, Fireball_KEY_X, x)
-    call SaveReal(Fireball_table, id, Fireball_KEY_Y, y)
-    call SaveReal(Fireball_table, id, Fireball_KEY_ANGLE, angle)
-    call SaveReal(Fireball_table, id, Fireball_KEY_DISTANCE, distance)
-    call SaveReal(Fireball_table, id, Fireball_KEY_FLIGHT_TIME, flightTime)
-    call SaveReal(Fireball_table, id, Fireball_KEY_DAMAGE, damage)
-    call SaveReal(Fireball_table, id, Fireball_KEY_DPS, dps)
-    call SaveReal(Fireball_table, id, Fireball_KEY_BURN_TIME, burnTime)
-    call TimerStart(t, Fireball_PERIOD, true, onTick)
-    set t = null
-    return id
+private function Launch takes unit caster, integer level, integer intel, real x, real y, real angle, real distance, real speed, code onTick
+    timer t = CreateTimer()
+    integer id = GetHandleId(t)
+    SaveUnitHandle(table, id, CASTER, caster)
+    SaveUnitHandle(table, id, DUMMY, CreateDummy(MISSILE, x, y))
+    SaveInteger(table, id, LEVEL, level)
+    SaveInteger(table, id, INTEL, intel)
+    SaveReal(table, id, START_X, x)
+    SaveReal(table, id, START_Y, y)
+    SaveReal(table, id, ANGLE, angle)
+    SaveReal(table, id, DISTANCE, distance)
+    // Не меньше шага: цель может быть под ногами героя.
+    SaveReal(table, id, FLIGHT_TIME, RMaxBJ(distance / speed, PERIOD))
+    TimerStart(t, PERIOD, true, onTick)
 endfunction
 
-// Один шаг по дуге; true: долетел.
-function FireballMissile_Move takes integer id, real height returns boolean
-    local real elapsed = LoadReal(Fireball_table, id, Fireball_KEY_ELAPSED) + Fireball_PERIOD
-    local real t = RMinBJ(elapsed / LoadReal(Fireball_table, id, Fireball_KEY_FLIGHT_TIME), 1.0)
-    local real path = LoadReal(Fireball_table, id, Fireball_KEY_DISTANCE) * t
-    local real angle = LoadReal(Fireball_table, id, Fireball_KEY_ANGLE)
-    call SaveReal(Fireball_table, id, Fireball_KEY_ELAPSED, elapsed)
-    call Fireball_MoveDummy(LoadUnitHandle(Fireball_table, id, Fireball_KEY_DUMMY), LoadReal(Fireball_table, id, Fireball_KEY_X) + path * Cos(angle), LoadReal(Fireball_table, id, Fireball_KEY_Y) + path * Sin(angle), Fireball_ArcZ(height, t))
-    return t >= 1.0
+// Шаг по дуге; true: долетел.
+private function Fly takes integer id, real height returns boolean
+    real elapsed = LoadReal(table, id, ELAPSED) + PERIOD
+    real progress = RMinBJ(elapsed / LoadReal(table, id, FLIGHT_TIME), 1.0)
+    real path = LoadReal(table, id, DISTANCE) * progress
+    real angle = LoadReal(table, id, ANGLE)
+    real x = LoadReal(table, id, START_X) + path * Cos(angle)
+    real y = LoadReal(table, id, START_Y) + path * Sin(angle)
+    SaveReal(table, id, ELAPSED, elapsed)
+    MoveDummy(LoadUnitHandle(table, id, DUMMY), x, y, height * 4.0 * progress * (1.0 - progress))
+    return progress == 1.0
 endfunction
 
-// Ранит и поджигает врагов вокруг снаряда, каждого один раз.
-function FireballMissile_Scorch takes integer id, real x, real y, real radius returns nothing
-    local unit caster = LoadUnitHandle(Fireball_table, id, Fireball_KEY_CASTER)
-    local unit u
-    call GroupEnumUnitsInRange(Fireball_enumGroup, x, y, radius, null)
+// Ранит и поджигает врагов вокруг. Кого задел, записано в строке
+// снаряда под номером юнита: второй раз он его не тронет.
+private function Scorch takes integer id, real radius, real damage
+    unit caster = LoadUnitHandle(table, id, CASTER)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    unit u
+    GroupEnumUnitsInRange(nearby, GetUnitX(dummy), GetUnitY(dummy), radius, null)
     loop
-        set u = FirstOfGroup(Fireball_enumGroup)
+        u = FirstOfGroup(nearby)
         exitwhen u == null
-        call GroupRemoveUnit(Fireball_enumGroup, u)
-        if Fireball_IsVictim(caster, u) and not LoadBoolean(Fireball_table, id, GetHandleId(u)) then
-            call SaveBoolean(Fireball_table, id, GetHandleId(u), true)
-            call Fireball_DealDamage(caster, u, LoadReal(Fireball_table, id, Fireball_KEY_DAMAGE))
-            call FireballBurn_Apply(caster, u, LoadReal(Fireball_table, id, Fireball_KEY_DPS), LoadReal(Fireball_table, id, Fireball_KEY_BURN_TIME))
+        GroupRemoveUnit(nearby, u)
+        if IsVictim(caster, u) and not LoadBoolean(table, id, GetHandleId(u)) then
+            SaveBoolean(table, id, GetHandleId(u), true)
+            Hurt(caster, u, damage)
+            Ignite(caster, u, LoadInteger(table, id, LEVEL), LoadInteger(table, id, INTEL))
         endif
     endloop
-    set caster = null
-    set u = null
 endfunction
 
 // ------------------------------------------------------------
-// Осколок: ранит там, где упал
+// Осколок
 // ------------------------------------------------------------
-function FireballShard_OnTick takes nothing returns nothing
-    local integer id = GetHandleId(GetExpiredTimer())
-    local unit dummy = LoadUnitHandle(Fireball_table, id, Fireball_KEY_DUMMY)
-    if FireballMissile_Move(id, Fireball_SHARD_HEIGHT) then
-        call Fireball_Explode(GetUnitX(dummy), GetUnitY(dummy), Fireball_SHARD_EXPLOSION_SCALE, Fireball_SHARD_EXPLOSION_TIME)
-        call FireballMissile_Scorch(id, GetUnitX(dummy), GetUnitY(dummy), Fireball_SHARD_AOE)
-        call RemoveUnit(dummy)
-        call Fireball_Finish(GetExpiredTimer())
+private function OnShardTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    if Fly(id, SHARD_HEIGHT) then
+        Explode(GetUnitX(dummy), GetUnitY(dummy), 1.0, 1.5)
+        Scorch(id, SHARD_AOE, ShardDamage(LoadInteger(table, id, LEVEL), LoadInteger(table, id, INTEL)))
+        RemoveUnit(dummy)
+        Finish(t)
     endif
-    set dummy = null
-endfunction
-
-// Осколки шара id.
-function FireballShard_Scatter takes integer id, real x, real y returns nothing
-    local integer k = 0
-    local real angle
-    local real distance
-    loop
-        exitwhen k >= Fireball_SHARD_COUNT
-        set angle = LoadReal(Fireball_table, id, Fireball_KEY_ANGLE) + 2.0 * bj_PI / Fireball_SHARD_COUNT * k + GetRandomReal(-0.2, 0.2)
-        set distance = Fireball_SHARD_RANGE * GetRandomReal(0.7, 1.0)
-        call FireballMissile_Launch(LoadUnitHandle(Fireball_table, id, Fireball_KEY_CASTER), x, y, angle, distance, RMaxBJ(distance / Fireball_SHARD_SPEED, Fireball_SHARD_MIN_TIME), LoadReal(Fireball_table, id, Fireball_KEY_SHARD_DAMAGE), LoadReal(Fireball_table, id, Fireball_KEY_DPS), LoadReal(Fireball_table, id, Fireball_KEY_BURN_TIME), function FireballShard_OnTick)
-        set k = k + 1
-    endloop
 endfunction
 
 // ------------------------------------------------------------
-// Шар: ранит в полёте, в конце разбрасывает осколки
+// Шар
 // ------------------------------------------------------------
-function FireballBall_OnTick takes nothing returns nothing
-    local integer id = GetHandleId(GetExpiredTimer())
-    local unit dummy = LoadUnitHandle(Fireball_table, id, Fireball_KEY_DUMMY)
-    local boolean landed = FireballMissile_Move(id, Fireball_BALL_HEIGHT)
-    call FireballMissile_Scorch(id, GetUnitX(dummy), GetUnitY(dummy), Fireball_BALL_AOE)
+private function OnBallTick
+    timer t = GetExpiredTimer()
+    integer id = GetHandleId(t)
+    unit caster = LoadUnitHandle(table, id, CASTER)
+    unit dummy = LoadUnitHandle(table, id, DUMMY)
+    integer level = LoadInteger(table, id, LEVEL)
+    integer intel = LoadInteger(table, id, INTEL)
+    boolean landed = Fly(id, BALL_HEIGHT)
+    real x = GetUnitX(dummy)
+    real y = GetUnitY(dummy)
+    real angle
+    integer i = 0
+    Scorch(id, BALL_AOE, BallDamage(level, intel))
     if landed then
-        call Fireball_Explode(GetUnitX(dummy), GetUnitY(dummy), Fireball_BALL_EXPLOSION_SCALE, Fireball_BALL_EXPLOSION_TIME)
-        call FireballShard_Scatter(id, GetUnitX(dummy), GetUnitY(dummy))
-        call RemoveUnit(dummy)
-        call Fireball_Finish(GetExpiredTimer())
+        Explode(x, y, 1.8, 2.0)
+        loop
+            exitwhen i == SHARD_COUNT
+            angle = LoadReal(table, id, ANGLE) + 2.0 * bj_PI / SHARD_COUNT * i + GetRandomReal(-0.2, 0.2)
+            Launch(caster, level, intel, x, y, angle, SHARD_RANGE * GetRandomReal(0.7, 1.0), SHARD_SPEED, function OnShardTick)
+            i = i + 1
+        endloop
+        RemoveUnit(dummy)
+        Finish(t)
     endif
-    set dummy = null
 endfunction
 
 // ------------------------------------------------------------
 // Каст
 // ------------------------------------------------------------
-function Fireball_OnCast takes nothing returns boolean
-    local unit caster
-    local unit target
-    local real x
-    local real y
-    local real dx
-    local real dy
-    local integer level
-    local integer intel
-    local integer id
-    local real distance
-
-    if GetSpellAbilityId() != Fireball_ABILITY then
-        return false
+private function OnCast
+    unit caster = GetTriggerUnit()
+    unit target = GetSpellTargetUnit()
+    real x = GetUnitX(caster)
+    real y = GetUnitY(caster)
+    real dx = GetSpellTargetX() - x
+    real dy = GetSpellTargetY() - y
+    if GetSpellAbilityId() != ABILITY then
+        return
     endif
-
-    set caster = GetTriggerUnit()
-    set target = GetSpellTargetUnit()
-    set x = GetUnitX(caster)
-    set y = GetUnitY(caster)
-    if target == null then
-        set dx = GetSpellTargetX() - x
-        set dy = GetSpellTargetY() - y
-    else
-        set dx = GetUnitX(target) - x
-        set dy = GetUnitY(target) - y
+    if target != null then
+        dx = GetUnitX(target) - x
+        dy = GetUnitY(target) - y
     endif
-
-    set level = GetUnitAbilityLevel(caster, Fireball_ABILITY)
-    set intel = GetHeroInt(caster, true)
-    set distance = RMinBJ(SquareRoot(dx * dx + dy * dy), Fireball_BALL_RANGE)
-    // Полёт не короче одного шага: цель может быть под ногами героя.
-    set id = FireballMissile_Launch(caster, x, y, Atan2(dy, dx), distance, RMaxBJ(distance / Fireball_BALL_SPEED, Fireball_PERIOD), Fireball_CollisionDamage(level, intel), Fireball_BurnDPS(intel), Fireball_BurnDuration(level), function FireballBall_OnTick)
-    call SaveReal(Fireball_table, id, Fireball_KEY_SHARD_DAMAGE, Fireball_ShardDamage(level, intel))
-
-    set caster = null
-    set target = null
-    return false
+    Launch(caster, GetUnitAbilityLevel(caster, ABILITY), GetHeroInt(caster, true), x, y, Atan2(dy, dx), RMinBJ(SquareRoot(dx * dx + dy * dy), BALL_RANGE), BALL_SPEED, function OnBallTick)
 endfunction
 
-// Сборка дописывает это в конец main карты.
-function main takes nothing returns nothing
-    local trigger t = CreateTrigger()
-    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-    call TriggerAddCondition(t, Condition(function Fireball_OnCast))
-    set t = null
+// Сборка сама вольёт это в main карты.
+function main
+    trigger t = CreateTrigger()
+    TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+    TriggerAddAction(t, function OnCast)
 endfunction
+
+endscope

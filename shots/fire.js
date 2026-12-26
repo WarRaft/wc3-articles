@@ -74,10 +74,43 @@ exports.run = async () => {
         },
         code: async () => {
             await run('workbench.action.closeSidebar')
-            await text('src/Fireball.j', 'function Fireball_Finish')
+            await text('src/Fireball.j', 'function Finish')
             await shot('code', 6000)
-            await text('src/Fireball.j', 'function FireballMissile_Launch')
+            await text('src/Fireball.j', 'function Launch')
             await shot('cast', 1500)
+        },
+        // Test Map's terminal saying a script's error, the game out of sight
+        // (WC3RUN_BACKGROUND=1 given to the runner), the file with it made for this.
+        console: async () => {
+            await run('workbench.action.closeSidebar')
+            const f = path.join(root, 'src', 'Broken.j')
+            fs.writeFileSync(f, `scope Broken
+
+private function Fail
+    integer zero = 0
+    BJDebugMsg(I2S(10 / zero))
+endfunction
+
+function main
+    TimerStart(CreateTimer(), 1.0, false, function Fail)
+endfunction
+
+endscope
+`)
+            const bni = path.join(root, 'wc3.bni')
+            const was = fs.readFileSync(bni, 'utf8')
+            fs.writeFileSync(bni, was.replace('uglify=1', 'script=jvm'))
+            await text('src/Broken.j')
+            await sleep(3000)
+            const before = vscode.window.terminals.length
+            run('wc3.testMap')
+            await until(() => vscode.window.terminals.length > before, 'the game started', 40000)
+            await sleep(16000)
+            await shot('console', 500)
+            vscode.window.terminals.forEach(t => t.name === 'Warcraft III' && t.dispose())
+            await run('workbench.action.closePanel')
+            fs.writeFileSync(bni, was)
+            fs.rmSync(f)
         },
         // The code as it was (E2E_OLD: the map's trigger, taken out).
         old: async () => {
