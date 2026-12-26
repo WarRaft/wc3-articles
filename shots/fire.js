@@ -74,9 +74,9 @@ exports.run = async () => {
         },
         code: async () => {
             await run('workbench.action.closeSidebar')
-            await text('src/Fireball.j', '// Снаряд: шар или его осколок')
+            await text('src/Fireball.j', 'function Fireball_Finish')
             await shot('code', 6000)
-            await text('src/Fireball.j', 'function Fireball_OnCast')
+            await text('src/Fireball.j', 'function FireballMissile_Launch')
             await shot('cast', 1500)
         },
         // The code as it was (E2E_OLD: the map's trigger, taken out).
